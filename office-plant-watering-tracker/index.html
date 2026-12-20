@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Office plant watering tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="sign-in-screen">
+      <section class="card">
+        <h1 style="font-size: 1.25rem; margin-bottom: 0.25rem">Plant tracker</h1>
+        <p class="subtitle" style="margin-bottom: 1rem">Sign in with your office access code.</p>
+        <form id="sign-in-form">
+          <label for="access-code">Access code</label>
+          <input
+            id="access-code"
+            type="password"
+            autocomplete="current-password"
+            placeholder="office"
+            required
+          />
+          <p id="sign-in-error" class="plant-status due" style="display: none; margin: 0.5rem 0 0"></p>
+          <div style="margin-top: 1rem">
+            <button type="submit" class="primary" style="width: 100%">Continue</button>
+          </div>
+        </form>
+        <p class="hint">Default code for this demo: <strong>office</strong></p>
+      </section>
+    </div>
+
+    <div id="app-screen" hidden>
+      <div class="container">
+        <header>
+          <div>
+            <h1>Office plants</h1>
+            <p class="subtitle">Last watered · what is due next</p>
+          </div>
+          <button type="button" class="sign-out" id="sign-out-btn">Sign out</button>
+        </header>
+
+        <section class="card">
+          <h2>Add plant</h2>
+          <form id="add-plant-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="plant-name">Name</label>
+                <input id="plant-name" type="text" required maxlength="80" placeholder="Lobby fern" />
+              </div>
+              <div class="field" style="max-width: 140px">
+                <label for="plant-interval">Water every (days)</label>
+                <input id="plant-interval" type="number" min="1" max="90" value="7" required />
+              </div>
+            </div>
+            <button type="submit" class="primary">Add plant</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Plants</h2>
+          <ul id="plant-list" class="plant-list"></ul>
+          <p id="empty-message" class="empty" hidden>No plants yet. Add one above.</p>
+        </section>
+      </div>
+    </div>
+
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
