@@ -257,12 +257,6 @@
       }
 
       const relativeUrl = buildWorkItemPortUrl(workItem.identifier, state.workItemBlueprint);
-      const appOrigin = guessPortAppOrigin(state.auth.apiBase);
-      const absoluteUrl = buildWorkItemPortAbsoluteUrl(
-        appOrigin,
-        workItem.identifier,
-        state.workItemBlueprint
-      );
 
       successLink.href = relativeUrl;
       successLink.textContent = workItem.title || workItem.identifier;
