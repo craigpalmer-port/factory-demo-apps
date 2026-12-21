@@ -28,7 +28,8 @@ State the choice and the reason in one line.
 
 ## 4. Repo layout
 
-- Everything lives in its own folder at the repo root, named after the app (lowercase, hyphens).
+- **Target repository:** `https://github.com/craigpalmer-port/factory-demo-apps`, branch `main`. (Change this line when the skill is used for another repository.) A static app is published by GitHub Pages at `https://craigpalmer-port.github.io/factory-demo-apps/<folder>/`.
+- Everything lives in its own folder at the repo root, named after the app (lowercase, hyphens). Use the app folder name given in the request prompt.
 - If the folder already exists, update it in place. Do not create a second copy.
 - Do not touch other apps' folders.
 - Typical files: `index.html`, `app.js`, `styles.css`, `tests.js`, `README.md`.
@@ -48,6 +49,7 @@ State the choice and the reason in one line.
 - Call Port's REST API only (no MCP) using that token.
 - Do not guess API routes. Use routes from Port's public API reference and list any route you could not confirm under "Not verified".
 - Port blocks `window.open`. To send the user somewhere, show a link instead.
+- The built file stays in the repo folder (`<folder>/dist/index.html`) and is uploaded to Port from there.
 - Declare plugin parameters in `upload-params.json`: `{ "<param>": { "type": "...", "isRequired": true, "label": "..." } }`.
 - The README must give the upload command, for example `port-plugins upload --file dist/index.html --identifier ... --title ... --description ... --params "$(cat upload-params.json)" --upsert`.
 
@@ -72,7 +74,7 @@ Use these headings, in this order, in Markdown:
 1. **Goal** (one sentence)
 2. **App type and standard applied** (one line: name this skill and the variant)
 3. **Scope** (at most 4 bullets "In", at most 3 bullets "Out")
-4. **Files** (folder name, then a short comma-separated list of files)
+4. **Files** (the repository and folder path, for example `factory-demo-apps/<folder>/`, then a short comma-separated list of files, then where it will be found: the Pages URL for a static app, or the GitHub folder link for a plugin)
 5. **Steps** (at most 6 short numbered steps)
 6. **Acceptance checks** (at most 5, each something a person can verify)
 7. **Effort** (small, medium or large, one phrase)
