@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Launch MVP factory request</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="plugin-loading" class="container" hidden>
+      <section class="card">
+        <h1>Launch MVP request</h1>
+        <p class="subtitle">Connecting to Port…</p>
+      </section>
+    </div>
+
+    <div id="app-screen" class="container" hidden>
+      <header>
+        <h1>Launch MVP request</h1>
+        <p class="subtitle" id="line-label">Loading configuration…</p>
+      </header>
+
+      <p id="standalone-hint" class="hint card" hidden>
+        This GitHub Pages copy is for layout preview only. Install the built plugin in Port to file
+        real work items with your user permissions.
+      </p>
+
+      <section class="card">
+        <form id="launch-form">
+          <div class="field">
+            <label for="title">Title <span aria-hidden="true">*</span></label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              maxlength="200"
+              required
+              autocomplete="off"
+              placeholder="What should the factory build?"
+            />
+          </div>
+          <div class="field">
+            <label for="instructions">Instructions <span aria-hidden="true">*</span></label>
+            <textarea
+              id="instructions"
+              name="instructions"
+              required
+              placeholder="Describe the request in detail. Agents receive this as the work item description."
+            ></textarea>
+          </div>
+          <div class="field">
+            <label for="attachments">Attachments</label>
+            <input id="attachments" type="file" multiple accept="image/*,.txt,.md,.json,.yaml,.yml" />
+            <p class="hint">
+              Add UI sketches (PNG, JPEG, GIF, WebP) and small text files. Images embed in the work
+              item description for agents to read in Port.
+            </p>
+            <ul id="file-list" class="file-list"></ul>
+          </div>
+          <p id="form-error" class="error" style="display: none"></p>
+          <button type="submit" class="primary" id="submit-btn">Launch request</button>
+        </form>
+      </section>
+
+      <section id="success-panel" class="card success-panel" hidden>
+        <p class="success">Request filed. Open the work item in Port:</p>
+        <p><a id="success-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+        <p id="success-meta" class="hint"></p>
+      </section>
+    </div>
+
+    <script src="port-host.js"></script>
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

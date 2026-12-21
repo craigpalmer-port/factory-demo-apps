@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Launch MVP factory request</title>
+    <style>:root {
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #1e2530;
+  --muted: #5c6573;
+  --accent: #2f5bea;
+  --accent-hover: #1f46c4;
+  --ok: #1b7f5c;
+  --err: #c1121f;
+  --border: #dde2eb;
+  --shadow: 0 1px 4px rgba(30, 37, 48, 0.07);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.35rem 0 0;
+}
+
+.error {
+  color: var(--err);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+
+.success {
+  color: var(--ok);
+  font-size: 0.9rem;
+}
+
+button.primary,
+button.secondary {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid transparent;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+button.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+
+.file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.file-list button {
+  background: none;
+  border: none;
+  color: var(--err);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.success-panel a {
+  color: var(--accent);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+#plugin-loading .subtitle {
+  margin-top: 1rem;
+}</style>
+  </head>
+  <body>
+    <div id="plugin-loading" class="container" hidden>
+      <section class="card">
+        <h1>Launch MVP request</h1>
+        <p class="subtitle">Connecting to Port…</p>
+      </section>
+    </div>
+
+    <div id="app-screen" class="container" hidden>
+      <header>
+        <h1>Launch MVP request</h1>
+        <p class="subtitle" id="line-label">Loading configuration…</p>
+      </header>
+
+      <p id="standalone-hint" class="hint card" hidden>
+        This GitHub Pages copy is for layout preview only. Install the built plugin in Port to file
+        real work items with your user permissions.
+      </p>
+
+      <section class="card">
+        <form id="launch-form">
+          <div class="field">
+            <label for="title">Title <span aria-hidden="true">*</span></label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              maxlength="200"
+              required
+              autocomplete="off"
+              placeholder="What should the factory build?"
+            />
+          </div>
+          <div class="field">
+            <label for="instructions">Instructions <span aria-hidden="true">*</span></label>
+            <textarea
+              id="instructions"
+              name="instructions"
+              required
+              placeholder="Describe the request in detail. Agents receive this as the work item description."
+            ></textarea>
+          </div>
+          <div class="field">
+            <label for="attachments">Attachments</label>
+            <input id="attachments" type="file" multiple accept="image/*,.txt,.md,.json,.yaml,.yml" />
+            <p class="hint">
+              Add UI sketches (PNG, JPEG, GIF, WebP) and small text files. Images embed in the work
+              item description for agents to read in Port.
+            </p>
+            <ul id="file-list" class="file-list"></ul>
+          </div>
+          <p id="form-error" class="error" style="display: none"></p>
+          <button type="submit" class="primary" id="submit-btn">Launch request</button>
+        </form>
+      </section>
+
+      <section id="success-panel" class="card success-panel" hidden>
+        <p class="success">Request filed. Open the work item in Port:</p>
+        <p><a id="success-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+        <p id="success-meta" class="hint"></p>
+      </section>
+    </div>
+
+    <script>// Port custom-widget host bridge (same protocol as @port-labs/plugins-sdk).
+(function () {
+  const THEME_STYLE_ELEMENT_ID = 'port-plugin-theme';
+  const ACCEPTED_ORIGIN_REGEX =
+    /^(?:http:\/\/localhost(?::\d+)?|http:\/\/127\.0\.0\.1(?::\d+)?|https:\/\/localhost(?::\d+)?|https:\/\/(?:[a-z0-9-]+\.)*getport\.io(?::\d+)?|https:\/\/(?:[a-z0-9-]+\.)*port\.io(?::\d+)?)$/;
+
+  let state = {
+    params: {},
+    page: undefined,
+    user: undefined,
+    entity: undefined,
+    theme: undefined,
+    token: null,
+    portApiBaseUrl: null,
+    ready: false,
+  };
+
+  const listeners = new Set();
+  let listening = false;
+  let requestedPortToken = false;
+
+  function parseTheme(value) {
+    if (value === null || typeof value !== 'object') return undefined;
+    if (typeof value.mode !== 'string' || typeof value.css !== 'string') return undefined;
+    return { mode: value.mode, css: value.css };
+  }
+
+  function notify() {
+    for (const listener of listeners) {
+      listener(state);
+    }
+  }
+
+  function setState(partial) {
+    state = { ...state, ...partial };
+    if (state.token && state.portApiBaseUrl) {
+      state.ready = true;
+    }
+    notify();
+  }
+
+  function applyThemeCss() {
+    if (typeof document === 'undefined') return;
+    const css = state.theme?.css;
+    const existing = document.getElementById(THEME_STYLE_ELEMENT_ID);
+    if (!css) {
+      existing?.remove();
+      return;
+    }
+    const styleEl = existing ?? document.createElement('style');
+    styleEl.id = THEME_STYLE_ELEMENT_ID;
+    styleEl.textContent = css;
+    if (!existing) {
+      document.head.appendChild(styleEl);
+    }
+  }
+
+  function onMessage(event) {
+    if (window.parent !== window && event.source !== window.parent) return;
+    if (!ACCEPTED_ORIGIN_REGEX.test(event.origin)) return;
+
+    if (event.data?.type === 'PORT_TOKEN') {
+      setState({ token: event.data.token ?? null });
+      return;
+    }
+    if (event.data?.type === 'PLUGIN_DATA') {
+      setState({
+        params: event.data.params ?? {},
+        page: event.data.page ?? {},
+        user: event.data.user ?? undefined,
+        entity: event.data.entity ?? undefined,
+        theme: parseTheme(event.data.theme),
+        portApiBaseUrl: event.data.baseUrl ?? null,
+      });
+      applyThemeCss();
+    }
+  }
+
+  function init() {
+    if (typeof window === 'undefined' || listening) return;
+    listening = true;
+    window.addEventListener('message', onMessage);
+    if (window.parent !== window && !requestedPortToken) {
+      requestedPortToken = true;
+      window.parent.postMessage({ type: 'REQUEST_PORT_TOKEN' }, '*');
+    }
+  }
+
+  function isEmbedded() {
+    return typeof window !== 'undefined' && window.parent !== window;
+  }
+
+  function subscribe(listener) {
+    init();
+    listeners.add(listener);
+    listener(state);
+    return () => listeners.delete(listener);
+  }
+
+  function getSnapshot() {
+    init();
+    return state;
+  }
+
+  globalThis.LaunchMvpPortHost = {
+    init,
+    subscribe,
+    getSnapshot,
+    isEmbedded,
+    applyThemeCss,
+  };
+})();</script>
+    <script>// Core logic for the MVP factory launch widget (browser + node tests).
+
+const SUPPORTED_IMAGE_MIME = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/apng',
+  'image/avif',
+]);
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_TEXT_ATTACHMENT_BYTES = 200 * 1024;
+
+function resolvePluginParam(params, key) {
+  if (!params || key == null) return undefined;
+  const raw = params[key];
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, 'value')) {
+    return raw.value;
+  }
+  return raw;
+}
+
+function normalizePortApiBase(baseUrl) {
+  if (!baseUrl || typeof baseUrl !== 'string') return null;
+  let base = baseUrl.replace(/\/$/, '');
+  if (!/\/v1$/i.test(base)) {
+    base += '/v1';
+  }
+  return base;
+}
+
+/**
+ * Build a Port app link to open the work item (relative path works inside the Port shell).
+ */
+function buildWorkItemPortUrl(workItemIdentifier, blueprintIdentifier) {
+  if (!workItemIdentifier) return null;
+  const bp = blueprintIdentifier || '_factory_work_item';
+  const entityRoute = bp.replace(/[^A-Za-z0-9_]/g, '_') + 'Entity';
+  return '/' + entityRoute + '?identifier=' + encodeURIComponent(workItemIdentifier);
+}
+
+function buildWorkItemPortAbsoluteUrl(portAppOrigin, workItemIdentifier, blueprintIdentifier) {
+  const relative = buildWorkItemPortUrl(workItemIdentifier, blueprintIdentifier);
+  if (!relative) return null;
+  const origin =
+    portAppOrigin && typeof portAppOrigin === 'string'
+      ? portAppOrigin.replace(/\/$/, '')
+      : 'https://app.port.io';
+  return origin + relative;
+}
+
+function guessPortAppOrigin(apiBaseUrl) {
+  if (!apiBaseUrl || typeof apiBaseUrl !== 'string') return 'https://app.port.io';
+  try {
+    const u = new URL(apiBaseUrl.replace(/\/v1\/?$/i, ''));
+    if (u.hostname.includes('api.us.port.io')) return 'https://app.us.port.io';
+    if (u.hostname.includes('api.port.io')) return 'https://app.port.io';
+  } catch {
+    /* ignore */
+  }
+  return 'https://app.port.io';
+}
+
+function validateLaunchForm(fields) {
+  const errors = [];
+  const title = (fields?.title ?? '').trim();
+  const instructions = (fields?.instructions ?? '').trim();
+  if (!title) errors.push('Title is required.');
+  if (!instructions) errors.push('Instructions are required.');
+  const factoryLine = (fields?.factoryLine ?? '').trim();
+  if (!factoryLine) errors.push('Factory line is not configured.');
+  return { ok: errors.length === 0, errors, title, instructions, factoryLine };
+}
+
+function buildCreateWorkItemBody({ title, instructions, descriptionMarkdown, factoryLine, requestedBy }) {
+  const body = {
+    line: factoryLine,
+    title,
+    description: descriptionMarkdown || instructions,
+  };
+  if (requestedBy) body.requested_by = requestedBy;
+  return body;
+}
+
+function appendAttachmentSection(baseMarkdown, attachmentBlocks) {
+  let md = baseMarkdown || '';
+  if (!attachmentBlocks?.length) return md;
+  md += '\n\n## Attachments\n\n';
+  for (const block of attachmentBlocks) {
+    md += block + '\n\n';
+  }
+  return md.trim();
+}
+
+function formatTextAttachmentMarkdown(fileName, textContent) {
+  const safeName = fileName.replace(/`/g, "'");
+  const fence = '```';
+  return '### `' + safeName + '`\n\n' + fence + '\n' + textContent + '\n' + fence;
+}
+
+function classifyFileForAttachment({ name, type, size }) {
+  const mime = type || 'application/octet-stream';
+  if (SUPPORTED_IMAGE_MIME.has(mime)) {
+    if (size > MAX_IMAGE_BYTES) {
+      return {
+        kind: 'skip',
+        reason: name + ' exceeds the 10 MB image limit.',
+      };
+    }
+    return { kind: 'image', mime };
+  }
+  const lower = (name || '').toLowerCase();
+  const textLike =
+    mime.startsWith('text/') ||
+    mime === 'application/json' ||
+    mime === 'application/xml' ||
+    lower.endsWith('.md') ||
+    lower.endsWith('.txt') ||
+    lower.endsWith('.json') ||
+    lower.endsWith('.yaml') ||
+    lower.endsWith('.yml');
+  if (textLike) {
+    if (size > MAX_TEXT_ATTACHMENT_BYTES) {
+      return {
+        kind: 'skip',
+        reason: name + ' is too large to embed as text (max 200 KB).',
+      };
+    }
+    return { kind: 'text' };
+  }
+  return {
+    kind: 'skip',
+    reason:
+      name +
+      ' (' +
+      mime +
+      ') cannot be uploaded via the Port markdown image API. Use PNG/JPEG/GIF/WebP or paste text into Instructions.',
+  };
+}
+
+function factoryCreateWorkItemPath() {
+  return '/factory/work-items';
+}
+
+function markdownImageUploadUrlPath() {
+  return '/assets/markdown/upload-url';
+}
+
+function markdownImageFinalizePath() {
+  return '/assets/markdown/finalize';
+}
+
+const api = {
+  SUPPORTED_IMAGE_MIME,
+  MAX_IMAGE_BYTES,
+  MAX_TEXT_ATTACHMENT_BYTES,
+  resolvePluginParam,
+  normalizePortApiBase,
+  buildWorkItemPortUrl,
+  buildWorkItemPortAbsoluteUrl,
+  guessPortAppOrigin,
+  validateLaunchForm,
+  buildCreateWorkItemBody,
+  appendAttachmentSection,
+  formatTextAttachmentMarkdown,
+  classifyFileForAttachment,
+  factoryCreateWorkItemPath,
+  markdownImageUploadUrlPath,
+  markdownImageFinalizePath,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+} else {
+  globalThis.LaunchMvpLogic = api;
+}</script>
+    <script>(function () {
+  const {
+    validateLaunchForm,
+    buildCreateWorkItemBody,
+    appendAttachmentSection,
+    formatTextAttachmentMarkdown,
+    classifyFileForAttachment,
+    resolvePluginParam,
+    normalizePortApiBase,
+    buildWorkItemPortUrl,
+    buildWorkItemPortAbsoluteUrl,
+    guessPortAppOrigin,
+    factoryCreateWorkItemPath,
+    markdownImageUploadUrlPath,
+    markdownImageFinalizePath,
+  } = globalThis.LaunchMvpLogic;
+  const PortHost = globalThis.LaunchMvpPortHost;
+
+  const pluginLoading = document.getElementById('plugin-loading');
+  const appScreen = document.getElementById('app-screen');
+  const standaloneHint = document.getElementById('standalone-hint');
+  const form = document.getElementById('launch-form');
+  const titleInput = document.getElementById('title');
+  const instructionsInput = document.getElementById('instructions');
+  const fileInput = document.getElementById('attachments');
+  const fileList = document.getElementById('file-list');
+  const submitBtn = document.getElementById('submit-btn');
+  const formError = document.getElementById('form-error');
+  const successPanel = document.getElementById('success-panel');
+  const successLink = document.getElementById('success-link');
+  const successMeta = document.getElementById('success-meta');
+  const lineLabel = document.getElementById('line-label');
+
+  const state = {
+    auth: null,
+    factoryLine: null,
+    workItemBlueprint: '_factory_work_item',
+    pendingFiles: [],
+    host: null,
+  };
+
+  function show(el, visible) {
+    if (!el) return;
+    el.hidden = !visible;
+  }
+
+  function setFormError(msg) {
+    formError.textContent = msg || '';
+    formError.style.display = msg ? 'block' : 'none';
+  }
+
+  function renderFileList() {
+    fileList.innerHTML = '';
+    for (let i = 0; i < state.pendingFiles.length; i += 1) {
+      const file = state.pendingFiles[i];
+      const li = document.createElement('li');
+      const label = document.createElement('span');
+      label.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => {
+        state.pendingFiles.splice(i, 1);
+        renderFileList();
+      });
+      li.appendChild(label);
+      li.appendChild(remove);
+      fileList.appendChild(li);
+    }
+  }
+
+  async function portFetch(path, options) {
+    const base = state.auth.apiBase;
+    const headers = {
+      Authorization: 'Bearer ' + state.auth.accessToken,
+      'Content-Type': 'application/json',
+      ...(options?.headers || {}),
+    };
+    const res = await fetch(base + path, { ...options, headers });
+    const text = await res.text();
+    let data;
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { raw: text };
+    }
+    if (!res.ok) {
+      const msg = data?.message || data?.error || res.statusText || 'Request failed';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function uploadImageToMarkdown(file) {
+    const init = await portFetch(markdownImageUploadUrlPath(), {
+      method: 'POST',
+      body: JSON.stringify({
+        contentType: file.type,
+        size: file.size,
+      }),
+    });
+    const payload = init.data || init;
+    const uploadUrl = payload.url || payload.uploadUrl;
+    const fields = payload.fields || {};
+    const key = payload.key;
+    const name = payload.name;
+    if (!uploadUrl || !key || !name) {
+      throw new Error('Unexpected upload-url response for ' + file.name);
+    }
+
+    const formData = new FormData();
+    for (const [k, v] of Object.entries(fields)) {
+      formData.append(k, v);
+    }
+    formData.append('file', file);
+
+    const uploadRes = await fetch(uploadUrl, { method: 'POST', body: formData });
+    if (!uploadRes.ok) {
+      throw new Error('Upload failed for ' + file.name + ' (' + uploadRes.status + ')');
+    }
+
+    const finalized = await portFetch(markdownImageFinalizePath(), {
+      method: 'POST',
+      body: JSON.stringify({
+        key,
+        name,
+        altText: file.name,
+      }),
+    });
+    const finData = finalized.data || finalized;
+    if (finData.markdown) return finData.markdown;
+    if (finData.url) return '![' + file.name + '](' + finData.url + ')';
+    throw new Error('Finalize did not return markdown for ' + file.name);
+  }
+
+  async function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(reader.error || new Error('Failed to read ' + file.name));
+      reader.readAsText(file);
+    });
+  }
+
+  async function buildDescriptionWithAttachments(instructions) {
+    const blocks = [];
+    const skips = [];
+    for (const file of state.pendingFiles) {
+      const kind = classifyFileForAttachment({
+        name: file.name,
+        type: file.type,
+        size: file.size,
+      });
+      if (kind.kind === 'skip') {
+        skips.push(kind.reason);
+        continue;
+      }
+      if (kind.kind === 'image') {
+        blocks.push(await uploadImageToMarkdown(file));
+        continue;
+      }
+      if (kind.kind === 'text') {
+        const text = await readFileAsText(file);
+        blocks.push(formatTextAttachmentMarkdown(file.name, text));
+      }
+    }
+    const md = appendAttachmentSection(instructions, blocks);
+    return { markdown: md, skips };
+  }
+
+  async function createWorkItem(descriptionMarkdown, title, requestedBy) {
+    const body = buildCreateWorkItemBody({
+      title,
+      instructions: instructionsInput.value,
+      descriptionMarkdown,
+      factoryLine: state.factoryLine,
+      requestedBy,
+    });
+    return portFetch(factoryCreateWorkItemPath(), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  function applyHostConfig(hostState) {
+    state.host = hostState;
+    const line = resolvePluginParam(hostState.params, 'factory_line');
+    const blueprint = resolvePluginParam(hostState.params, 'work_item_blueprint');
+    if (blueprint) state.workItemBlueprint = blueprint;
+    state.factoryLine = line || state.factoryLine;
+    if (lineLabel) {
+      lineLabel.textContent = line
+        ? 'Requests launch on factory line “' + line + '”.'
+        : 'Configure the factory_line widget parameter in Port.';
+    }
+    if (hostState.ready && hostState.token && hostState.portApiBaseUrl) {
+      state.auth = {
+        accessToken: hostState.token,
+        apiBase: normalizePortApiBase(hostState.portApiBaseUrl),
+      };
+      show(pluginLoading, false);
+      show(appScreen, true);
+      show(standaloneHint, false);
+    }
+  }
+
+  function initStandaloneDemo() {
+    show(standaloneHint, true);
+    show(pluginLoading, false);
+    show(appScreen, true);
+    state.factoryLine = state.factoryLine || 'mvp_fast';
+    if (lineLabel) {
+      lineLabel.textContent =
+        'Standalone preview: filing is disabled until the plugin runs inside Port with a user token.';
+    }
+    submitBtn.disabled = true;
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const picked = [...(fileInput.files || [])];
+    for (const file of picked) {
+      state.pendingFiles.push(file);
+    }
+    fileInput.value = '';
+    renderFileList();
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setFormError('');
+    show(successPanel, false);
+
+    const validation = validateLaunchForm({
+      title: titleInput.value,
+      instructions: instructionsInput.value,
+      factoryLine: state.factoryLine,
+    });
+    if (!validation.ok) {
+      setFormError(validation.errors.join(' '));
+      return;
+    }
+    if (!state.auth?.accessToken) {
+      setFormError('Connect inside Port to submit (host token required).');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Launching…';
+
+    try {
+      const { markdown, skips } = await buildDescriptionWithAttachments(validation.instructions);
+      const requestedBy = state.host?.user?.email || state.host?.user?.mainEmail;
+      const result = await createWorkItem(markdown, validation.title, requestedBy);
+      const workItem = result.workItem || result.data?.workItem;
+      if (!workItem?.identifier) {
+        throw new Error('Work item created but response had no identifier.');
+      }
+
+      const relativeUrl = buildWorkItemPortUrl(workItem.identifier, state.workItemBlueprint);
+      const appOrigin = guessPortAppOrigin(state.auth.apiBase);
+      const absoluteUrl = buildWorkItemPortAbsoluteUrl(
+        appOrigin,
+        workItem.identifier,
+        state.workItemBlueprint
+      );
+
+      successLink.href = relativeUrl;
+      successLink.textContent = workItem.title || workItem.identifier;
+      let meta =
+        'Work item **' +
+        workItem.identifier +
+        '** on line **' +
+        (workItem.line || state.factoryLine) +
+        '**.';
+      if (skips.length) {
+        meta += ' Some files were not attached: ' + skips.join(' ');
+      }
+      successMeta.textContent = meta.replace(/\*\*/g, '');
+      show(successPanel, true);
+      form.reset();
+      state.pendingFiles = [];
+      renderFileList();
+    } catch (err) {
+      setFormError(err.message || String(err));
+    } finally {
+      submitBtn.disabled = !state.auth?.accessToken;
+      submitBtn.textContent = 'Launch request';
+    }
+  });
+
+  if (PortHost.isEmbedded()) {
+    show(pluginLoading, true);
+    show(appScreen, false);
+    PortHost.subscribe(applyHostConfig);
+  } else {
+    initStandaloneDemo();
+  }
+})();</script>
+  </body>
+</html>
