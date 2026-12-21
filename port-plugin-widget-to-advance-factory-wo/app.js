@@ -11,10 +11,17 @@
     findStageDefinition,
     mapSearchEntityToWorkItemSummary,
     isOpenWorkItemState,
+    resolvePluginParam,
+    normalizePortApiBase,
+    workItemActionPath,
+    isHumanHeldOpenTry,
   } = globalThis.FactoryAdvanceLogic;
+  const PortHost = globalThis.FactoryAdvancePortHost;
 
   const signInScreen = document.getElementById('sign-in-screen');
+  const pluginLoading = document.getElementById('plugin-loading');
   const appScreen = document.getElementById('app-screen');
+  const signInStandaloneHint = document.getElementById('sign-in-standalone-hint');
   const signInForm = document.getElementById('sign-in-form');
   const signInError = document.getElementById('sign-in-error');
   const signOutBtn = document.getElementById('sign-out-btn');
@@ -136,23 +143,29 @@
     return data;
   }
 
-  async function takeOverWorkItem(identifier, guidance) {
-    const body = guidance ? { guidance } : {};
-    return portFetch('/factory/work-items/' + encodeURIComponent(identifier) + '/take-over', {
+  async function takeOverWorkItem(identifier, guidance, workItemState) {
+    const guidanceBody = guidance ? { guidance } : {};
+    if (workItemState === 'failed') {
+      return portFetch(workItemActionPath(identifier, 'retry'), {
+        method: 'POST',
+        body: JSON.stringify({ ...guidanceBody, do_it_myself: true }),
+      });
+    }
+    return portFetch(workItemActionPath(identifier, 'takeOver'), {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify(guidanceBody),
     });
   }
 
   async function reportWorkItem(identifier, body) {
-    return portFetch('/factory/work-items/' + encodeURIComponent(identifier) + '/report', {
+    return portFetch(workItemActionPath(identifier, 'report'), {
       method: 'POST',
       body: JSON.stringify(body),
     });
   }
 
   async function decideWorkItem(identifier, body) {
-    return portFetch('/factory/work-items/' + encodeURIComponent(identifier) + '/decision', {
+    return portFetch(workItemActionPath(identifier, 'decision'), {
       method: 'POST',
       body: JSON.stringify(body),
     });
@@ -326,11 +339,13 @@
     actions.innerHTML = '';
     message.textContent = '';
 
-    const takenOver = state.takenOver.has(wi.identifier);
+    const userEmail = state.auth.userEmail || null;
+    const heldByPerson =
+      state.takenOver.has(wi.identifier) || isHumanHeldOpenTry(data, userEmail);
     const mode = determineAdvanceMode({
       workItem: { ...wi, pendingInput },
       stageDef,
-      takenOver,
+      takenOver: heldByPerson,
     });
 
     if (mode === 'decide' && pendingInput?.schema) {
@@ -358,7 +373,7 @@
       message.textContent =
         'This stage is run by an agent or workflow. Take it over to submit the required artifacts yourself.';
       addActionButton(actions, 'Take over stage', 'primary', () =>
-        handleTakeOver(wi.identifier)
+        handleTakeOver(wi.identifier, wi.state)
       );
       return;
     }
@@ -377,7 +392,9 @@
       message.textContent =
         'This work item is running under its stage executor. Wait for it to finish, or take over if the stage allows it.';
       if (stageDef?.allow_take_over !== false) {
-        addActionButton(actions, 'Take over', 'secondary', () => handleTakeOver(wi.identifier));
+        addActionButton(actions, 'Take over', 'secondary', () =>
+          handleTakeOver(wi.identifier, wi.state)
+        );
       }
       return;
     }
@@ -391,7 +408,9 @@
       message.textContent =
         'This work item failed. Retry it from Port, or take over the stage if you can complete it.';
       if (stageDef?.allow_take_over !== false) {
-        addActionButton(actions, 'Take over', 'secondary', () => handleTakeOver(wi.identifier));
+        addActionButton(actions, 'Take over', 'secondary', () =>
+          handleTakeOver(wi.identifier, wi.state)
+        );
       }
       return;
     }
@@ -408,12 +427,12 @@
     container.appendChild(btn);
   }
 
-  async function handleTakeOver(workItemId) {
+  async function handleTakeOver(workItemId, workItemState) {
     try {
       showGlobalError('');
       const guidanceField = document.getElementById('takeover-guidance');
       const guidance = guidanceField ? guidanceField.value.trim() : '';
-      await takeOverWorkItem(workItemId, guidance || undefined);
+      await takeOverWorkItem(workItemId, guidance || undefined, workItemState);
       state.takenOver.add(workItemId);
       showGlobalStatus('Stage taken over. You can now submit artifacts.');
       const detail = await getWorkItem(workItemId);
@@ -500,9 +519,39 @@
 
   async function startApp(auth) {
     state.auth = auth;
+    if (pluginLoading) pluginLoading.hidden = true;
     signInScreen.hidden = true;
     appScreen.hidden = false;
     await refreshBoard();
+  }
+
+  function authFromPortHost(hostState) {
+    const lineId = resolvePluginParam(hostState.params, 'factory_line');
+    if (!lineId) {
+      throw new Error('Widget parameter factory_line is required.');
+    }
+    const apiBase = normalizePortApiBase(hostState.portApiBaseUrl);
+    if (!apiBase || !hostState.token) {
+      throw new Error('Waiting for Port host token and API base URL.');
+    }
+    return {
+      apiBase,
+      accessToken: hostState.token,
+      lineId: String(lineId).trim(),
+      userEmail: hostState.user?.email || hostState.user?.mainEmail || null,
+      fromPortPlugin: true,
+    };
+  }
+
+  function setupStandaloneUi() {
+    if (signInStandaloneHint) signInStandaloneHint.hidden = false;
+  }
+
+  function setupPluginUi() {
+    if (signInStandaloneHint) signInStandaloneHint.hidden = true;
+    signInScreen.hidden = true;
+    if (pluginLoading) pluginLoading.hidden = false;
+    signOutBtn.hidden = true;
   }
 
   signInForm.addEventListener('submit', async (e) => {
@@ -534,10 +583,34 @@
     refreshBoard().catch((err) => showGlobalError(err.message));
   });
 
-  const existing = loadAuth();
-  if (existing?.accessToken) {
-    startApp(existing).catch(() => {
-      clearAuth();
-    });
+  function boot() {
+    if (PortHost?.isEmbedded()) {
+      setupPluginUi();
+      PortHost.subscribe((hostState) => {
+        if (!hostState.ready) return;
+        try {
+          const auth = authFromPortHost(hostState);
+          startApp(auth).catch((err) => {
+            showGlobalError(err.message);
+          });
+        } catch (err) {
+          if (pluginLoading) {
+            const sub = pluginLoading.querySelector('.subtitle');
+            if (sub) sub.textContent = err.message;
+          }
+        }
+      });
+      return;
+    }
+
+    setupStandaloneUi();
+    const existing = loadAuth();
+    if (existing?.accessToken) {
+      startApp(existing).catch(() => {
+        clearAuth();
+      });
+    }
   }
+
+  boot();
 })();

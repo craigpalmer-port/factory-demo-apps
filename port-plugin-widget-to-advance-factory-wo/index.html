@@ -7,12 +7,21 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div id="plugin-loading" class="container" hidden>
+      <section class="card">
+        <h1>Factory work item advance</h1>
+        <p class="subtitle">Connecting to Port…</p>
+      </section>
+    </div>
+
     <div id="sign-in-screen">
       <div class="container">
         <section class="card">
           <h1>Factory work item advance</h1>
-          <p class="subtitle">
-            Sign in with your Port API credentials to load open work items and advance stages.
+          <p class="subtitle">Load open work items on a factory line and advance stages.</p>
+          <p id="sign-in-standalone-hint" class="hint" hidden>
+            Standalone mode (GitHub Pages or local server): sign in with API credentials below.
+            Inside Port, the host provides your user token automatically.
           </p>
           <form id="sign-in-form">
             <div class="field">
@@ -98,6 +107,7 @@
       </div>
     </div>
 
+    <script src="port-host.js"></script>
     <script src="logic.js"></script>
     <script src="app.js"></script>
   </body>

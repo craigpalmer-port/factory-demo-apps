@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Factory work item advance</title>
+    <style>:root {
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #1e2530;
+  --muted: #5c6573;
+  --accent: #2f5bea;
+  --accent-hover: #1f46c4;
+  --ok: #1b7f5c;
+  --warn: #b8860b;
+  --err: #c1121f;
+  --border: #dde2eb;
+  --shadow: 0 1px 4px rgba(30, 37, 48, 0.07);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.2rem 0 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.sign-out {
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.form-row .field {
+  flex: 1 1 200px;
+}
+
+button.primary,
+button.secondary,
+button.danger {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid transparent;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+}
+
+button.secondary {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+button.danger {
+  background: #fff5f5;
+  border-color: #f5c2c7;
+  color: var(--err);
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: #eef1f8;
+  color: var(--muted);
+}
+
+.status.running {
+  background: #e7f6f1;
+  color: var(--ok);
+}
+
+.status.awaiting_input {
+  background: #fff6db;
+  color: var(--warn);
+}
+
+.status.failed {
+  background: #ffe8e8;
+  color: var(--err);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stage-nav li {
+  margin-bottom: 0.35rem;
+}
+
+.stage-nav button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.stage-nav button.active {
+  border-color: var(--accent);
+  background: #eef2ff;
+}
+
+.work-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.work-item-list li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  background: #fff;
+}
+
+.work-item-list li.selected {
+  border-color: var(--accent);
+  background: #f7f9ff;
+}
+
+.work-item-title {
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--err);
+  font-size: 0.9rem;
+}
+
+.success {
+  color: var(--ok);
+  font-size: 0.9rem;
+}
+
+.markdown {
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: #f8f9fc;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}</style>
+  </head>
+  <body>
+    <div id="plugin-loading" class="container" hidden>
+      <section class="card">
+        <h1>Factory work item advance</h1>
+        <p class="subtitle">Connecting to Port…</p>
+      </section>
+    </div>
+
+    <div id="sign-in-screen">
+      <div class="container">
+        <section class="card">
+          <h1>Factory work item advance</h1>
+          <p class="subtitle">Load open work items on a factory line and advance stages.</p>
+          <p id="sign-in-standalone-hint" class="hint" hidden>
+            Standalone mode (GitHub Pages or local server): sign in with API credentials below.
+            Inside Port, the host provides your user token automatically.
+          </p>
+          <form id="sign-in-form">
+            <div class="field">
+              <label for="api-base">Port API base URL</label>
+              <select id="api-base">
+                <option value="https://api.port.io/v1">EU — https://api.port.io</option>
+                <option value="https://api.us.port.io/v1">US — https://api.us.port.io</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="client-id">Client ID</label>
+              <input id="client-id" type="text" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="client-secret">Client secret</label>
+              <input
+                id="client-secret"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="factory-line">Factory line identifier</label>
+              <input id="factory-line" type="text" placeholder="mvp_fast" required />
+            </div>
+            <p id="sign-in-error" class="error" style="display: none"></p>
+            <button type="submit" class="primary" style="width: 100%; margin-top: 0.25rem">
+              Continue
+            </button>
+          </form>
+          <p class="hint">
+            Use a Port credential with permission to read factory lines and work items and to
+            report, decide, or take over stages. Credentials stay in this browser session only.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <div id="app-screen" hidden>
+      <div class="container">
+        <header>
+          <div>
+            <h1>Advance factory work</h1>
+            <p class="subtitle" id="line-subtitle"></p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center">
+            <button type="button" class="secondary" id="refresh-btn">Refresh</button>
+            <button type="button" class="sign-out" id="sign-out-btn">Sign out</button>
+          </div>
+        </header>
+
+        <p id="global-error" class="error" style="display: none"></p>
+        <p id="global-status" class="success" style="display: none"></p>
+
+        <div class="layout">
+          <aside class="card">
+            <h2>Stages with work</h2>
+            <ul id="stage-nav" class="stage-nav"></ul>
+            <p id="no-stages" class="empty" hidden>No open work items on this line.</p>
+          </aside>
+
+          <main>
+            <section class="card" id="work-items-panel">
+              <h2 id="stage-title">Select a stage</h2>
+              <ul id="work-item-list" class="work-item-list"></ul>
+            </section>
+
+            <section class="card" id="detail-panel" hidden>
+              <h2>Work item</h2>
+              <p class="work-item-title" id="detail-title"></p>
+              <p class="meta" id="detail-meta"></p>
+              <p class="meta" id="detail-progress"></p>
+
+              <div id="detail-review" class="markdown" hidden></div>
+
+              <form id="advance-form"></form>
+              <p id="detail-message" class="hint"></p>
+              <div class="actions" id="detail-actions"></div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script>// Port custom-widget host bridge (same protocol as @port-labs/plugins-sdk).
+(function () {
+  const THEME_STYLE_ELEMENT_ID = 'port-plugin-theme';
+  const ACCEPTED_ORIGIN_REGEX =
+    /^(?:http:\/\/localhost(?::\d+)?|http:\/\/127\.0\.0\.1(?::\d+)?|https:\/\/localhost(?::\d+)?|https:\/\/(?:[a-z0-9-]+\.)*getport\.io(?::\d+)?|https:\/\/(?:[a-z0-9-]+\.)*port\.io(?::\d+)?)$/;
+
+  let state = {
+    params: {},
+    page: undefined,
+    user: undefined,
+    entity: undefined,
+    theme: undefined,
+    token: null,
+    portApiBaseUrl: null,
+    ready: false,
+  };
+
+  const listeners = new Set();
+  let listening = false;
+  let requestedPortToken = false;
+
+  function parseTheme(value) {
+    if (value === null || typeof value !== 'object') return undefined;
+    if (typeof value.mode !== 'string' || typeof value.css !== 'string') return undefined;
+    return { mode: value.mode, css: value.css };
+  }
+
+  function notify() {
+    for (const listener of listeners) {
+      listener(state);
+    }
+  }
+
+  function setState(partial) {
+    state = { ...state, ...partial };
+    if (state.token && state.portApiBaseUrl) {
+      state.ready = true;
+    }
+    notify();
+  }
+
+  function applyThemeCss() {
+    if (typeof document === 'undefined') return;
+    const css = state.theme?.css;
+    const existing = document.getElementById(THEME_STYLE_ELEMENT_ID);
+    if (!css) {
+      existing?.remove();
+      return;
+    }
+    const styleEl = existing ?? document.createElement('style');
+    styleEl.id = THEME_STYLE_ELEMENT_ID;
+    styleEl.textContent = css;
+    if (!existing) {
+      document.head.appendChild(styleEl);
+    }
+  }
+
+  function onMessage(event) {
+    if (window.parent !== window && event.source !== window.parent) return;
+    if (!ACCEPTED_ORIGIN_REGEX.test(event.origin)) return;
+
+    if (event.data?.type === 'PORT_TOKEN') {
+      setState({ token: event.data.token ?? null });
+      return;
+    }
+    if (event.data?.type === 'PLUGIN_DATA') {
+      setState({
+        params: event.data.params ?? {},
+        page: event.data.page ?? {},
+        user: event.data.user ?? undefined,
+        entity: event.data.entity ?? undefined,
+        theme: parseTheme(event.data.theme),
+        portApiBaseUrl: event.data.baseUrl ?? null,
+      });
+      applyThemeCss();
+    }
+  }
+
+  function init() {
+    if (typeof window === 'undefined' || listening) return;
+    listening = true;
+    window.addEventListener('message', onMessage);
+    if (window.parent !== window && !requestedPortToken) {
+      requestedPortToken = true;
+      window.parent.postMessage({ type: 'REQUEST_PORT_TOKEN' }, '*');
+    }
+  }
+
+  function isEmbedded() {
+    return typeof window !== 'undefined' && window.parent !== window;
+  }
+
+  function subscribe(listener) {
+    init();
+    listeners.add(listener);
+    listener(state);
+    return () => listeners.delete(listener);
+  }
+
+  function getSnapshot() {
+    init();
+    return state;
+  }
+
+  globalThis.FactoryAdvancePortHost = {
+    init,
+    subscribe,
+    getSnapshot,
+    isEmbedded,
+    applyThemeCss,
+  };
+})();</script>
+    <script>// Core logic for the factory work-item advance widget (browser + node tests).
+
+const OPEN_STATES = new Set(['queued', 'running', 'awaiting_input', 'failed']);
+
+function normalizeStage(stage) {
+  if (!stage) return null;
+  return {
+    identifier: stage.identifier,
+    title: stage.title || stage.identifier,
+    executor: stage.executor,
+    outputs: stage.outputs || null,
+    checkpoints: stage.checkpoints || [],
+    allow_take_over:
+      stage.allow_take_over !== undefined
+        ? stage.allow_take_over
+        : stage.allowTakeOver !== false,
+    max_tries: stage.max_tries ?? stage.maxTries,
+  };
+}
+
+function parseOutputArtifactKeys(outputsMarkdown) {
+  if (!outputsMarkdown || typeof outputsMarkdown !== 'string') return [];
+  const keys = [];
+  const re = /`([a-zA-Z0-9_-]+)`/g;
+  let match;
+  while ((match = re.exec(outputsMarkdown)) !== null) {
+    keys.push(match[1]);
+  }
+  return [...new Set(keys)];
+}
+
+function mergeSchemaProperties(target, source) {
+  if (!source || typeof source !== 'object') return;
+  if (source.properties && typeof source.properties === 'object') {
+    target.properties = { ...target.properties, ...source.properties };
+  }
+  if (Array.isArray(source.required)) {
+    const set = new Set(target.required || []);
+    for (const key of source.required) set.add(key);
+    target.required = [...set];
+  }
+}
+
+/**
+ * Build a JSON Schema for artifacts this stage must hand over (output schema checkpoints).
+ */
+function extractOutputArtifactSchema(stage) {
+  const normalized = normalizeStage(stage) || { checkpoints: [], outputs: null };
+  const merged = { type: 'object', properties: {}, required: [] };
+
+  for (const cp of normalized.checkpoints) {
+    const on = cp.on;
+    const type = cp.type;
+    if (on === 'output' && type === 'schema' && cp.schema) {
+      mergeSchemaProperties(merged, cp.schema);
+    }
+  }
+
+  if (!Object.keys(merged.properties).length) {
+    const keys = parseOutputArtifactKeys(normalized.outputs);
+    for (const key of keys) {
+      merged.properties[key] = { type: 'string', title: key };
+    }
+    merged.required = keys.slice();
+  }
+
+  return merged;
+}
+
+function coerceArtifactValue(schema, raw) {
+  if (schema?.type === 'boolean') {
+    if (raw === true || raw === false) return raw;
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    return Boolean(raw);
+  }
+  if (schema?.type === 'number' || schema?.type === 'integer') {
+    if (raw === '' || raw === null || raw === undefined) return null;
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : raw;
+  }
+  return raw;
+}
+
+function buildArtifactsFromForm(schema, formValues) {
+  const properties = schema?.properties || {};
+  const required = schema?.required || [];
+  const artifacts = {};
+
+  for (const [key, propSchema] of Object.entries(properties)) {
+    const raw = formValues[key];
+    const empty =
+      raw === undefined ||
+      raw === null ||
+      (typeof raw === 'string' && raw.trim() === '');
+    if (empty) {
+      if (required.includes(key)) {
+        throw new Error('Missing required artifact: ' + key);
+      }
+      continue;
+    }
+    artifacts[key] = coerceArtifactValue(propSchema, raw);
+  }
+
+  return artifacts;
+}
+
+function groupWorkItemsByStage(workItems) {
+  const map = new Map();
+  for (const item of workItems) {
+    const stageId =
+      item.stageId ||
+      item.stage ||
+      item.relations?.stage?.identifier ||
+      item.stageIdentifier ||
+      'unknown';
+    if (!map.has(stageId)) map.set(stageId, []);
+    map.get(stageId).push(item);
+  }
+  return map;
+}
+
+function filterStagesWithWorkItems(stageOrder, workItemsByStage) {
+  const order = Array.isArray(stageOrder) ? stageOrder : [];
+  const seen = new Set();
+  const result = [];
+
+  for (const stageId of order) {
+    const items = workItemsByStage.get(stageId);
+    if (items && items.length) {
+      result.push({ stageId, workItems: items });
+      seen.add(stageId);
+    }
+  }
+
+  for (const [stageId, items] of workItemsByStage.entries()) {
+    if (!seen.has(stageId) && items.length) {
+      result.push({ stageId, workItems: items });
+    }
+  }
+
+  return result;
+}
+
+function isOpenWorkItemState(state) {
+  return OPEN_STATES.has(state);
+}
+
+function findStageDefinition(factoryLine, stageId) {
+  if (!factoryLine || !stageId) return null;
+  const stages = factoryLine.stages || [];
+  const raw = stages.find((s) => s.identifier === stageId);
+  return normalizeStage(raw);
+}
+
+/**
+ * What the UI should offer for advancing this work item.
+ */
+function determineAdvanceMode({ workItem, stageDef, takenOver }) {
+  if (!workItem) return 'none';
+
+  if (workItem.state === 'awaiting_input' && workItem.pendingInput) {
+    return 'decide';
+  }
+
+  const stage = normalizeStage(stageDef);
+  const schema = extractOutputArtifactSchema(stage);
+  const hasArtifacts = Object.keys(schema.properties || {}).length > 0;
+  const allowTakeOver = stage?.allow_take_over !== false;
+
+  if (hasArtifacts) {
+    if (takenOver || stage?.executor === 'human') return 'report';
+    if (workItem.state === 'running' || workItem.state === 'failed') {
+      if (allowTakeOver) return 'take_over';
+    }
+    if (workItem.state === 'failed') return 'take_over';
+  }
+
+  if (workItem.state === 'queued') return 'queued';
+  if (workItem.state === 'running') return 'wait_executor';
+  if (workItem.state === 'failed') return 'failed';
+  return 'none';
+}
+
+function buildReportPayload({ stageRun, artifacts, outcome = 'success', reason }) {
+  const body = {
+    stage_run: stageRun,
+    outcome,
+    artifacts: artifacts || {},
+  };
+  if (outcome === 'failed' && reason) body.reason = reason;
+  return body;
+}
+
+function buildDecisionPayload({ pendingInput, decision, notes, fields, stageRun }) {
+  const body = {
+    decision,
+    stage_run: stageRun || pendingInput?.stageRun,
+    checkpoint: pendingInput?.checkpoint,
+  };
+  if (notes) body.notes = notes;
+  if (fields && Object.keys(fields).length) body.fields = fields;
+  return body;
+}
+
+/** Port plugin params may be raw values or { type, value } wrappers from the host. */
+function resolvePluginParam(params, key) {
+  if (!params || key == null) return undefined;
+  const raw = params[key];
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, 'value')) {
+    return raw.value;
+  }
+  return raw;
+}
+
+/** Normalize host baseUrl to .../v1 for factory routes. */
+function normalizePortApiBase(baseUrl) {
+  if (!baseUrl || typeof baseUrl !== 'string') return null;
+  let base = baseUrl.replace(/\/$/, '');
+  if (!/\/v1$/i.test(base)) {
+    base += '/v1';
+  }
+  return base;
+}
+
+/**
+ * Factory HTTP paths (decision/retry are in public API reference; take-over/report match Port MCP factory tools).
+ */
+const FACTORY_WORK_ITEM_ACTIONS = {
+  decision: 'decision',
+  retry: 'retry',
+  takeOver: 'take-over',
+  report: 'report',
+};
+
+function workItemActionPath(workItemId, action) {
+  const suffix = FACTORY_WORK_ITEM_ACTIONS[action];
+  if (!suffix) throw new Error('Unknown factory action: ' + action);
+  return '/factory/work-items/' + encodeURIComponent(workItemId) + '/' + suffix;
+}
+
+function isHumanHeldOpenTry(workItemDetail, userEmail) {
+  if (!workItemDetail) return false;
+  const wi = workItemDetail.workItem || workItemDetail;
+  const stageRuns = workItemDetail.stageRuns || [];
+  const openId =
+    workItemDetail.stage?.openStageRun ||
+    wi.latestStageRun ||
+    workItemDetail.openStageRun;
+  const openRun =
+    stageRuns.find((sr) => sr.identifier === openId) ||
+    (workItemDetail.stageRun?.identifier === openId ? workItemDetail.stageRun : null);
+  if (!openRun) return false;
+  if (openRun.humanInterventions > 0) return true;
+  if (userEmail && openRun.workedBy === userEmail) return true;
+  const stageDef = workItemDetail.stage;
+  if (stageDef?.executor === 'human' && openRun.state === 'running') return true;
+  return false;
+}
+
+function mapSearchEntityToWorkItemSummary(entity) {
+  const relStage = entity.relations?.stage;
+  const stageId =
+    (relStage && typeof relStage === 'object' ? relStage.identifier : relStage) || null;
+  const props = entity.properties || {};
+  return {
+    identifier: entity.identifier,
+    title: entity.title || entity.identifier,
+    state: props.state || entity.state,
+    stageId,
+    progress: props.progress || entity.progress,
+  };
+}
+
+const api = {
+  OPEN_STATES,
+  FACTORY_WORK_ITEM_ACTIONS,
+  normalizeStage,
+  parseOutputArtifactKeys,
+  extractOutputArtifactSchema,
+  coerceArtifactValue,
+  buildArtifactsFromForm,
+  groupWorkItemsByStage,
+  filterStagesWithWorkItems,
+  isOpenWorkItemState,
+  findStageDefinition,
+  determineAdvanceMode,
+  buildReportPayload,
+  buildDecisionPayload,
+  resolvePluginParam,
+  normalizePortApiBase,
+  workItemActionPath,
+  isHumanHeldOpenTry,
+  mapSearchEntityToWorkItemSummary,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+} else {
+  globalThis.FactoryAdvanceLogic = api;
+}</script>
+    <script>(function () {
+  const AUTH_KEY = 'factory-advance-auth';
+  const {
+    extractOutputArtifactSchema,
+    buildArtifactsFromForm,
+    groupWorkItemsByStage,
+    filterStagesWithWorkItems,
+    determineAdvanceMode,
+    buildReportPayload,
+    buildDecisionPayload,
+    findStageDefinition,
+    mapSearchEntityToWorkItemSummary,
+    isOpenWorkItemState,
+    resolvePluginParam,
+    normalizePortApiBase,
+    workItemActionPath,
+    isHumanHeldOpenTry,
+  } = globalThis.FactoryAdvanceLogic;
+  const PortHost = globalThis.FactoryAdvancePortHost;
+
+  const signInScreen = document.getElementById('sign-in-screen');
+  const pluginLoading = document.getElementById('plugin-loading');
+  const appScreen = document.getElementById('app-screen');
+  const signInStandaloneHint = document.getElementById('sign-in-standalone-hint');
+  const signInForm = document.getElementById('sign-in-form');
+  const signInError = document.getElementById('sign-in-error');
+  const signOutBtn = document.getElementById('sign-out-btn');
+  const refreshBtn = document.getElementById('refresh-btn');
+  const stageNav = document.getElementById('stage-nav');
+  const noStages = document.getElementById('no-stages');
+  const workItemList = document.getElementById('work-item-list');
+  const stageTitle = document.getElementById('stage-title');
+  const detailPanel = document.getElementById('detail-panel');
+  const globalError = document.getElementById('global-error');
+  const globalStatus = document.getElementById('global-status');
+  const lineSubtitle = document.getElementById('line-subtitle');
+
+  const state = {
+    auth: null,
+    factoryLine: null,
+    stagesWithItems: [],
+    summariesByStage: new Map(),
+    selectedStageId: null,
+    selectedWorkItemId: null,
+    workItemDetail: null,
+    takenOver: new Set(),
+  };
+
+  function loadAuth() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveAuth(auth) {
+    sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  }
+
+  function clearAuth() {
+    sessionStorage.removeItem(AUTH_KEY);
+  }
+
+  function showGlobalError(msg) {
+    globalError.textContent = msg || '';
+    globalError.style.display = msg ? 'block' : 'none';
+  }
+
+  function showGlobalStatus(msg) {
+    globalStatus.textContent = msg || '';
+    globalStatus.style.display = msg ? 'block' : 'none';
+  }
+
+  async function portFetch(path, options) {
+    const base = state.auth.apiBase.replace(/\/$/, '');
+    const headers = {
+      Authorization: 'Bearer ' + state.auth.accessToken,
+      'Content-Type': 'application/json',
+      ...(options?.headers || {}),
+    };
+    const res = await fetch(base + path, { ...options, headers });
+    const text = await res.text();
+    let data;
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { raw: text };
+    }
+    if (!res.ok) {
+      const msg = data?.message || data?.error || res.statusText || 'Request failed';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function authenticate(clientId, clientSecret, apiBase) {
+    const res = await fetch(apiBase.replace(/\/$/, '') + '/auth/access_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId, clientSecret }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.message || 'Authentication failed');
+    }
+    return data.accessToken;
+  }
+
+  async function searchOpenWorkItems(lineId) {
+    const query = {
+      combinator: 'and',
+      rules: [
+        { relation: 'factory_line', operator: '=', value: lineId },
+        {
+          property: 'state',
+          operator: 'in',
+          value: ['queued', 'running', 'awaiting_input', 'failed'],
+        },
+      ],
+    };
+    const data = await portFetch('/blueprints/_factory_work_item/entities/search', {
+      method: 'POST',
+      body: JSON.stringify({
+        query,
+        limit: 200,
+        include: ['$identifier', '$title', 'state', 'progress', 'stage'],
+      }),
+    });
+    return (data.entities || [])
+      .map(mapSearchEntityToWorkItemSummary)
+      .filter((w) => isOpenWorkItemState(w.state));
+  }
+
+  async function getFactoryLine(lineId) {
+    const data = await portFetch('/factory/lines/' + encodeURIComponent(lineId));
+    return data.line || data;
+  }
+
+  async function getWorkItem(identifier) {
+    const data = await portFetch('/factory/work-items/' + encodeURIComponent(identifier));
+    return data;
+  }
+
+  async function takeOverWorkItem(identifier, guidance, workItemState) {
+    const guidanceBody = guidance ? { guidance } : {};
+    if (workItemState === 'failed') {
+      return portFetch(workItemActionPath(identifier, 'retry'), {
+        method: 'POST',
+        body: JSON.stringify({ ...guidanceBody, do_it_myself: true }),
+      });
+    }
+    return portFetch(workItemActionPath(identifier, 'takeOver'), {
+      method: 'POST',
+      body: JSON.stringify(guidanceBody),
+    });
+  }
+
+  async function reportWorkItem(identifier, body) {
+    return portFetch(workItemActionPath(identifier, 'report'), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async function decideWorkItem(identifier, body) {
+    return portFetch(workItemActionPath(identifier, 'decision'), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  function schemaFieldType(prop) {
+    if (prop.type === 'boolean') return 'checkbox';
+    if (prop.format === 'markdown') return 'textarea';
+    if (prop.type === 'number' || prop.type === 'integer') return 'number';
+    return 'text';
+  }
+
+  function renderSchemaForm(container, schema, prefix) {
+    container.innerHTML = '';
+    const properties = schema?.properties || {};
+    const required = new Set(schema?.required || []);
+
+    for (const [key, prop] of Object.entries(properties)) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      const inputId = prefix + '-' + key;
+      label.htmlFor = inputId;
+      label.textContent =
+        (prop.title || key) + (required.has(key) ? ' *' : '');
+      field.appendChild(label);
+
+      const inputType = schemaFieldType(prop);
+      let input;
+      if (inputType === 'checkbox') {
+        input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = inputId;
+        input.name = key;
+      } else if (inputType === 'textarea') {
+        input = document.createElement('textarea');
+        input.id = inputId;
+        input.name = key;
+      } else {
+        input = document.createElement('input');
+        input.type = inputType;
+        input.id = inputId;
+        input.name = key;
+      }
+      if (prop.description) {
+        input.placeholder = prop.description;
+      }
+      field.appendChild(input);
+      if (prop.description) {
+        const hint = document.createElement('p');
+        hint.className = 'hint';
+        hint.textContent = prop.description;
+        field.appendChild(hint);
+      }
+      container.appendChild(field);
+    }
+  }
+
+  function readFormValues(form) {
+    const values = {};
+    const elements = form.querySelectorAll('input, textarea, select');
+    for (const el of elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') {
+        values[el.name] = el.checked;
+      } else {
+        values[el.name] = el.value;
+      }
+    }
+    return values;
+  }
+
+  function renderStageNav() {
+    stageNav.innerHTML = '';
+    if (!state.stagesWithItems.length) {
+      noStages.hidden = false;
+      return;
+    }
+    noStages.hidden = true;
+
+    for (const block of state.stagesWithItems) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      const stageDef = findStageDefinition(state.factoryLine, block.stageId);
+      const title = stageDef?.title || block.stageId;
+      btn.textContent = title + ' (' + block.workItems.length + ')';
+      btn.type = 'button';
+      if (block.stageId === state.selectedStageId) btn.classList.add('active');
+      btn.addEventListener('click', () => selectStage(block.stageId));
+      li.appendChild(btn);
+      stageNav.appendChild(li);
+    }
+  }
+
+  function renderWorkItemList() {
+    workItemList.innerHTML = '';
+    const block = state.stagesWithItems.find((s) => s.stageId === state.selectedStageId);
+    if (!block) {
+      stageTitle.textContent = 'Select a stage';
+      detailPanel.hidden = true;
+      return;
+    }
+    const stageDef = findStageDefinition(state.factoryLine, block.stageId);
+    stageTitle.textContent = (stageDef?.title || block.stageId) + ' — work items';
+
+    for (const item of block.workItems) {
+      const li = document.createElement('li');
+      if (item.identifier === state.selectedWorkItemId) li.classList.add('selected');
+      const title = document.createElement('p');
+      title.className = 'work-item-title';
+      title.textContent = item.title;
+      const meta = document.createElement('p');
+      meta.className = 'meta';
+      meta.innerHTML =
+        '<span class="status ' +
+        item.state +
+        '">' +
+        item.state +
+        '</span> · ' +
+        item.identifier;
+      if (item.progress) meta.textContent += ' — ' + item.progress;
+      li.append(title, meta);
+      li.addEventListener('click', () => selectWorkItem(item.identifier));
+      workItemList.appendChild(li);
+    }
+  }
+
+  async function selectWorkItem(identifier) {
+    state.selectedWorkItemId = identifier;
+    renderWorkItemList();
+    detailPanel.hidden = false;
+    showGlobalError('');
+    showGlobalStatus('');
+
+    const detail = await getWorkItem(identifier);
+    state.workItemDetail = detail;
+    renderWorkItemDetail();
+  }
+
+  function renderWorkItemDetail() {
+    const data = state.workItemDetail;
+    if (!data) return;
+    const wi = data.workItem || data;
+    const pendingInput = data.pendingInput;
+    const stageInfo = data.stage || {};
+    const stageId = wi.stage || stageInfo.identifier || state.selectedStageId;
+    const stageDef = findStageDefinition(state.factoryLine, stageId);
+
+    document.getElementById('detail-title').textContent = wi.title || wi.identifier;
+    document.getElementById('detail-meta').textContent =
+      wi.identifier +
+      ' · state: ' +
+      wi.state +
+      (wi.progress ? ' · ' + wi.progress : '');
+    document.getElementById('detail-progress').textContent = stageInfo.title
+      ? 'Stage: ' + stageInfo.title + ' (try ' + (stageInfo.try || '?') + ')'
+      : '';
+
+    const review = document.getElementById('detail-review');
+    if (pendingInput?.review) {
+      review.hidden = false;
+      review.textContent = pendingInput.review;
+    } else {
+      review.hidden = true;
+    }
+
+    const form = document.getElementById('advance-form');
+    const actions = document.getElementById('detail-actions');
+    const message = document.getElementById('detail-message');
+    form.innerHTML = '';
+    actions.innerHTML = '';
+    message.textContent = '';
+
+    const userEmail = state.auth.userEmail || null;
+    const heldByPerson =
+      state.takenOver.has(wi.identifier) || isHumanHeldOpenTry(data, userEmail);
+    const mode = determineAdvanceMode({
+      workItem: { ...wi, pendingInput },
+      stageDef,
+      takenOver: heldByPerson,
+    });
+
+    if (mode === 'decide' && pendingInput?.schema) {
+      renderSchemaForm(form, pendingInput.schema, 'decide');
+      if (pendingInput.kind === 'approval') {
+        addActionButton(actions, 'Approve', 'primary', () =>
+          submitDecision('approve', wi.identifier, pendingInput)
+        );
+        addActionButton(actions, 'Reject', 'danger', () =>
+          submitDecision('reject', wi.identifier, pendingInput)
+        );
+      } else {
+        addActionButton(actions, 'Submit answers', 'primary', () =>
+          submitDecision('answer', wi.identifier, pendingInput)
+        );
+        addActionButton(actions, 'Continue without answering', 'secondary', () =>
+          submitDecision('continue', wi.identifier, pendingInput)
+        );
+      }
+      message.textContent = 'Respond to the open human input checkpoint.';
+      return;
+    }
+
+    if (mode === 'take_over') {
+      message.textContent =
+        'This stage is run by an agent or workflow. Take it over to submit the required artifacts yourself.';
+      addActionButton(actions, 'Take over stage', 'primary', () =>
+        handleTakeOver(wi.identifier, wi.state)
+      );
+      return;
+    }
+
+    if (mode === 'report') {
+      const schema = extractOutputArtifactSchema(stageDef);
+      renderSchemaForm(form, schema, 'artifact');
+      addActionButton(actions, 'Submit and advance', 'primary', () =>
+        submitReport(wi, stageInfo, schema)
+      );
+      message.textContent = 'Fill in the artifacts this stage must hand over, then submit.';
+      return;
+    }
+
+    if (mode === 'wait_executor') {
+      message.textContent =
+        'This work item is running under its stage executor. Wait for it to finish, or take over if the stage allows it.';
+      if (stageDef?.allow_take_over !== false) {
+        addActionButton(actions, 'Take over', 'secondary', () =>
+          handleTakeOver(wi.identifier, wi.state)
+        );
+      }
+      return;
+    }
+
+    if (mode === 'queued') {
+      message.textContent = 'This work item is queued and will start when the line has capacity.';
+      return;
+    }
+
+    if (mode === 'failed') {
+      message.textContent =
+        'This work item failed. Retry it from Port, or take over the stage if you can complete it.';
+      if (stageDef?.allow_take_over !== false) {
+        addActionButton(actions, 'Take over', 'secondary', () =>
+          handleTakeOver(wi.identifier, wi.state)
+        );
+      }
+      return;
+    }
+
+    message.textContent = 'No advance action is available for this work item in its current state.';
+  }
+
+  function addActionButton(container, label, className, handler) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = className;
+    btn.textContent = label;
+    btn.addEventListener('click', handler);
+    container.appendChild(btn);
+  }
+
+  async function handleTakeOver(workItemId, workItemState) {
+    try {
+      showGlobalError('');
+      const guidanceField = document.getElementById('takeover-guidance');
+      const guidance = guidanceField ? guidanceField.value.trim() : '';
+      await takeOverWorkItem(workItemId, guidance || undefined, workItemState);
+      state.takenOver.add(workItemId);
+      showGlobalStatus('Stage taken over. You can now submit artifacts.');
+      const detail = await getWorkItem(workItemId);
+      state.workItemDetail = detail;
+      renderWorkItemDetail();
+    } catch (err) {
+      showGlobalError(err.message);
+    }
+  }
+
+  async function submitReport(workItem, stageInfo, schema) {
+    const form = document.getElementById('advance-form');
+    try {
+      const values = readFormValues(form);
+      const artifacts = buildArtifactsFromForm(schema, values);
+      const stageRun = stageInfo.openStageRun || workItem.latestStageRun;
+      const body = buildReportPayload({ stageRun, artifacts, outcome: 'success' });
+      await reportWorkItem(workItem.identifier, body);
+      showGlobalStatus('Reported successfully. Refreshing…');
+      state.takenOver.delete(workItem.identifier);
+      await refreshBoard();
+    } catch (err) {
+      showGlobalError(err.message);
+    }
+  }
+
+  async function submitDecision(decision, workItemId, pendingInput) {
+    const form = document.getElementById('advance-form');
+    try {
+      const values = readFormValues(form);
+      const notes = values.notes || undefined;
+      const fields = { ...values };
+      delete fields.notes;
+      const body = buildDecisionPayload({
+        pendingInput,
+        decision,
+        notes,
+        fields: decision === 'answer' ? fields : undefined,
+      });
+      await decideWorkItem(workItemId, body);
+      showGlobalStatus('Decision recorded. Refreshing…');
+      await refreshBoard();
+    } catch (err) {
+      showGlobalError(err.message);
+    }
+  }
+
+  async function refreshBoard() {
+    showGlobalError('');
+    const lineId = state.auth.lineId;
+    const [line, summaries] = await Promise.all([
+      getFactoryLine(lineId),
+      searchOpenWorkItems(lineId),
+    ]);
+    state.factoryLine = line;
+    lineSubtitle.textContent = 'Line: ' + (line.title || lineId) + ' (' + lineId + ')';
+
+    const grouped = groupWorkItemsByStage(summaries);
+    const order =
+      line.stageOrder ||
+      line.stage_order ||
+      (line.stages || []).map((s) => s.identifier);
+    state.stagesWithItems = filterStagesWithWorkItems(order, grouped);
+
+    if (!state.selectedStageId && state.stagesWithItems[0]) {
+      state.selectedStageId = state.stagesWithItems[0].stageId;
+    }
+    if (
+      state.selectedStageId &&
+      !state.stagesWithItems.some((s) => s.stageId === state.selectedStageId)
+    ) {
+      state.selectedStageId = state.stagesWithItems[0]?.stageId || null;
+      state.selectedWorkItemId = null;
+      detailPanel.hidden = true;
+    }
+
+    renderStageNav();
+    renderWorkItemList();
+
+    if (state.selectedWorkItemId) {
+      await selectWorkItem(state.selectedWorkItemId);
+    }
+  }
+
+  async function startApp(auth) {
+    state.auth = auth;
+    if (pluginLoading) pluginLoading.hidden = true;
+    signInScreen.hidden = true;
+    appScreen.hidden = false;
+    await refreshBoard();
+  }
+
+  function authFromPortHost(hostState) {
+    const lineId = resolvePluginParam(hostState.params, 'factory_line');
+    if (!lineId) {
+      throw new Error('Widget parameter factory_line is required.');
+    }
+    const apiBase = normalizePortApiBase(hostState.portApiBaseUrl);
+    if (!apiBase || !hostState.token) {
+      throw new Error('Waiting for Port host token and API base URL.');
+    }
+    return {
+      apiBase,
+      accessToken: hostState.token,
+      lineId: String(lineId).trim(),
+      userEmail: hostState.user?.email || hostState.user?.mainEmail || null,
+      fromPortPlugin: true,
+    };
+  }
+
+  function setupStandaloneUi() {
+    if (signInStandaloneHint) signInStandaloneHint.hidden = false;
+  }
+
+  function setupPluginUi() {
+    if (signInStandaloneHint) signInStandaloneHint.hidden = true;
+    signInScreen.hidden = true;
+    if (pluginLoading) pluginLoading.hidden = false;
+    signOutBtn.hidden = true;
+  }
+
+  signInForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    signInError.style.display = 'none';
+    const apiBase = document.getElementById('api-base').value;
+    const clientId = document.getElementById('client-id').value.trim();
+    const clientSecret = document.getElementById('client-secret').value;
+    const lineId = document.getElementById('factory-line').value.trim();
+    try {
+      const accessToken = await authenticate(clientId, clientSecret, apiBase);
+      const auth = { apiBase, clientId, clientSecret, lineId, accessToken };
+      saveAuth(auth);
+      await startApp(auth);
+    } catch (err) {
+      signInError.textContent = err.message;
+      signInError.style.display = 'block';
+    }
+  });
+
+  signOutBtn.addEventListener('click', () => {
+    clearAuth();
+    state.takenOver.clear();
+    appScreen.hidden = true;
+    signInScreen.hidden = false;
+  });
+
+  refreshBtn.addEventListener('click', () => {
+    refreshBoard().catch((err) => showGlobalError(err.message));
+  });
+
+  function boot() {
+    if (PortHost?.isEmbedded()) {
+      setupPluginUi();
+      PortHost.subscribe((hostState) => {
+        if (!hostState.ready) return;
+        try {
+          const auth = authFromPortHost(hostState);
+          startApp(auth).catch((err) => {
+            showGlobalError(err.message);
+          });
+        } catch (err) {
+          if (pluginLoading) {
+            const sub = pluginLoading.querySelector('.subtitle');
+            if (sub) sub.textContent = err.message;
+          }
+        }
+      });
+      return;
+    }
+
+    setupStandaloneUi();
+    const existing = loadAuth();
+    if (existing?.accessToken) {
+      startApp(existing).catch(() => {
+        clearAuth();
+      });
+    }
+  }
+
+  boot();
+})();</script>
+  </body>
+</html>

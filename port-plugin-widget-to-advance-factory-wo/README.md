@@ -1,16 +1,16 @@
-# port-plugin-widget-to-advance-factory-wo
+# Factory work item advance
 
-Small Port-oriented widget that loads **open factory work items** on a line, shows only **stages that currently hold work**, and **advances** a work item using the **Port HTTP API** (no MCP).
+Port **custom widget** plugin that loads open **factory work items** on a line, shows only **stages that currently hold work**, and **advances** items through the **Port HTTP API** (no MCP in the widget).
 
-It supports:
+- **Human input** — approve, reject, or answer (`POST …/decision`).
+- **Agent / workflow stages** — take over the open try, then submit artifacts (`POST …/take-over` or documented `POST …/retry` with `do_it_myself`, then `POST …/report`).
+- **Dynamic forms** — built from each stage’s output schema checkpoints (fallback: parsed `outputs` markdown).
 
-- **Human input checkpoints** — approve, reject, or answer questions (`POST .../decision`), using the form schema from `pendingInput`.
-- **Agent / workflow stages** — **take over** the stage, then **report** required output artifacts (`POST .../take-over`, `POST .../report`).
-- **Dynamic artifact forms** — built from each stage’s output `schema` checkpoints (fallback: parsed `outputs` markdown).
-
-## Try on GitHub Pages
+## Try on GitHub Pages (standalone)
 
 https://craigpalmer-port.github.io/factory-demo-apps/port-plugin-widget-to-advance-factory-wo/
+
+On GitHub Pages the app runs in **standalone** mode: enter API credentials and a factory line in the sign-in form. That mode is for demos only.
 
 ## Local development
 
@@ -20,77 +20,83 @@ python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
+For Port iframe development, use the **development toggle** in the custom widget preview (host points at `localhost:9000`). Serve this folder on port **9000**:
+
+```bash
+python3 -m http.server 9000
+```
+
 ## Tests
 
 ```bash
 node tests.js
 ```
 
-## Sign-in
-
-On first load, enter:
-
-| Field | Purpose |
-| --- | --- |
-| Port API base | `https://api.port.io/v1` (EU) or `https://api.us.port.io/v1` (US) |
-| Client ID / secret | Port API credentials ([find credentials](https://docs.port.io/context-lake/ingestion/ingest-data-into-port/api/ingest-via-api-overview/#find-your-port-credentials)) |
-| Factory line | Line identifier (e.g. `mvp_fast`) |
-
-The credential must be allowed to read factory lines and work items and to **decide**, **take over**, and **report** on work items (typically **Admin** or a custom role with `_factory_work_item` update).
-
-Credentials are kept in `sessionStorage` for the browser session only.
-
 ## Install as a Port plugin
 
-Port plugins are single-file HTML bundles served inside Port custom widgets. This repo folder is plain HTML/CSS/JS for GitHub Pages; to register it in Port:
+### 1. Build the single-file plugin
 
-### 1. Build a single HTML artifact (optional)
+Port hosts one self-contained HTML file ([Plugins — technical limitations](https://docs.port.io/interface-builder/port-interface/plugins/#technical-limitations), max 10 MB).
 
-For Port’s plugin host, concatenate into one `index.html` (inline CSS/JS) or use your own bundler. The [Port plugins documentation](https://docs.port.io/interface-builder/port-interface/plugins/) requires one self-contained HTML file (≤ 10 MB).
-
-For a quick upload from this folder:
+From this folder:
 
 ```bash
-# Example: inline assets with a simple shell script or your bundler.
-# Or upload index.html and rely on same-origin relative script tags if your packager inlines them.
+node build-plugin.js
 ```
+
+This writes **`dist/index.html`** with inlined CSS and JavaScript (`port-host.js`, `logic.js`, `app.js`, `styles.css`).
 
 ### 2. Upload with Port plugins CLI
 
 ```bash
 npm install -g @port-labs/port-plugins-cli
-port-plugins config   # client ID + secret for your org
+port-plugins config   # client ID + secret for your org (admin)
 port-plugins upload \
-  --file path/to/dist/index.html \
+  --file dist/index.html \
   --identifier factory-work-item-advance \
   --title "Factory work item advance" \
   --description "Advance factory work items by stage via the Port API" \
+  --params "$(cat upload-params.json)" \
   --upsert
 ```
 
-### 3. Add a custom widget in Port
+Plugin parameter (configured on the widget in Port):
+
+| Parameter | Type | Required | Purpose |
+| --- | --- | --- | --- |
+| `factory_line` | string | yes | Factory line identifier (e.g. `mvp_fast`) |
+
+### 3. Add a custom widget
 
 1. Open a dashboard or entity page in Port.
 2. **+ Widget** → **Custom**.
-3. Choose **factory-work-item-advance** (or your identifier).
-4. Optionally expand the widget to full page.
+3. Choose **factory-work-item-advance**.
+4. Set **factory_line** (and expand to full page if you want a standalone-style layout).
 
-### 4. Plugin parameters (recommended next step)
+### 4. Authentication inside Port
 
-To avoid hard-coding the factory line, add Port plugin `params` (line identifier, default API region) in `upload-params.json` and read them from the [@port-labs/plugins-sdk](https://www.npmjs.com/package/@port-labs/plugins-sdk) host context instead of the sign-in form.
+The plugin listens for the host [`postMessage` protocol](https://docs.port.io/interface-builder/port-interface/dashboards/custom-widgets/custom-widget/#how-port-communicates-with-your-plugin):
 
-## API surface used
+- Sends `{ "type": "REQUEST_PORT_TOKEN" }` on load.
+- Reads `{ "type": "PORT_TOKEN" }` for the JWT used in `Authorization: Bearer …`.
+- Reads `{ "type": "PLUGIN_DATA" }` for `params`, `baseUrl`, `user`, and optional theme CSS.
 
-| Action | Method and path |
-| --- | --- |
-| Auth | `POST /v1/auth/access_token` |
-| Line definition | `GET /v1/factory/lines/:line` |
-| Search open work items | `POST /v1/blueprints/_factory_work_item/entities/search` |
-| Work item detail | `GET /v1/factory/work-items/:id` |
-| Take over | `POST /v1/factory/work-items/:id/take-over` |
-| Report try | `POST /v1/factory/work-items/:id/report` |
-| Human decision | `POST /v1/factory/work-items/:id/decision` |
+No client secret is collected in Port. The signed-in user’s permissions apply.
+
+## Port API routes used
+
+| Action | Method and path | Notes |
+| --- | --- | --- |
+| Line definition | `GET /v1/factory/lines/:line` | |
+| Search open work items | `POST /v1/blueprints/_factory_work_item/entities/search` | |
+| Work item detail | `GET /v1/factory/work-items/:id` | Includes `pendingInput` for human checkpoints |
+| Human decision | `POST /v1/factory/work-items/:id/decision` | [API reference](https://docs.port.io/api-reference/decide-on-a-work-item/) |
+| Retry (failed → do it yourself) | `POST /v1/factory/work-items/:id/retry` | Body `{ "do_it_myself": true, "guidance": "…" }` — [API reference](https://docs.port.io/api-reference/retry-a-work-item/) |
+| Take over (running try) | `POST /v1/factory/work-items/:id/take-over` | Optional `{ "guidance": "…" }`. Same action as Port MCP `take_over_work_item`; not yet listed under public `api-reference` paths (unlike `retry` / `decision`). |
+| Report stage outcome | `POST /v1/factory/work-items/:id/report` | Body `{ "stage_run", "outcome", "artifacts" }`. Same action as Port MCP `report_work_item`; not yet listed under public `api-reference` paths. |
+
+Standalone sign-in uses `POST /v1/auth/access_token` (client credentials) only outside Port.
 
 ## Security
 
-Do not commit API secrets. In production plugins, use the JWT Port injects into custom widgets rather than collecting client secrets in the UI.
+Do not commit API secrets. Prefer the Port plugin (host JWT) over pasting client secrets into the standalone GitHub Pages demo.

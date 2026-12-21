@@ -1,0 +1,8 @@
+{
+  "factory_line": {
+    "type": "string",
+    "isRequired": true,
+    "label": "Factory line",
+    "description": "Factory line identifier (for example mvp_fast)"
+  }
+}

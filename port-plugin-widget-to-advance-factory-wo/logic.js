@@ -203,6 +203,62 @@ function buildDecisionPayload({ pendingInput, decision, notes, fields, stageRun 
   return body;
 }
 
+/** Port plugin params may be raw values or { type, value } wrappers from the host. */
+function resolvePluginParam(params, key) {
+  if (!params || key == null) return undefined;
+  const raw = params[key];
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, 'value')) {
+    return raw.value;
+  }
+  return raw;
+}
+
+/** Normalize host baseUrl to .../v1 for factory routes. */
+function normalizePortApiBase(baseUrl) {
+  if (!baseUrl || typeof baseUrl !== 'string') return null;
+  let base = baseUrl.replace(/\/$/, '');
+  if (!/\/v1$/i.test(base)) {
+    base += '/v1';
+  }
+  return base;
+}
+
+/**
+ * Factory HTTP paths (decision/retry are in public API reference; take-over/report match Port MCP factory tools).
+ */
+const FACTORY_WORK_ITEM_ACTIONS = {
+  decision: 'decision',
+  retry: 'retry',
+  takeOver: 'take-over',
+  report: 'report',
+};
+
+function workItemActionPath(workItemId, action) {
+  const suffix = FACTORY_WORK_ITEM_ACTIONS[action];
+  if (!suffix) throw new Error('Unknown factory action: ' + action);
+  return '/factory/work-items/' + encodeURIComponent(workItemId) + '/' + suffix;
+}
+
+function isHumanHeldOpenTry(workItemDetail, userEmail) {
+  if (!workItemDetail) return false;
+  const wi = workItemDetail.workItem || workItemDetail;
+  const stageRuns = workItemDetail.stageRuns || [];
+  const openId =
+    workItemDetail.stage?.openStageRun ||
+    wi.latestStageRun ||
+    workItemDetail.openStageRun;
+  const openRun =
+    stageRuns.find((sr) => sr.identifier === openId) ||
+    (workItemDetail.stageRun?.identifier === openId ? workItemDetail.stageRun : null);
+  if (!openRun) return false;
+  if (openRun.humanInterventions > 0) return true;
+  if (userEmail && openRun.workedBy === userEmail) return true;
+  const stageDef = workItemDetail.stage;
+  if (stageDef?.executor === 'human' && openRun.state === 'running') return true;
+  return false;
+}
+
 function mapSearchEntityToWorkItemSummary(entity) {
   const relStage = entity.relations?.stage;
   const stageId =
@@ -219,6 +275,7 @@ function mapSearchEntityToWorkItemSummary(entity) {
 
 const api = {
   OPEN_STATES,
+  FACTORY_WORK_ITEM_ACTIONS,
   normalizeStage,
   parseOutputArtifactKeys,
   extractOutputArtifactSchema,
@@ -231,6 +288,10 @@ const api = {
   determineAdvanceMode,
   buildReportPayload,
   buildDecisionPayload,
+  resolvePluginParam,
+  normalizePortApiBase,
+  workItemActionPath,
+  isHumanHeldOpenTry,
   mapSearchEntityToWorkItemSummary,
 };
 

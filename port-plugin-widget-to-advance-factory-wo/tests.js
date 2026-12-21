@@ -10,6 +10,10 @@ const {
   buildReportPayload,
   buildDecisionPayload,
   coerceArtifactValue,
+  resolvePluginParam,
+  normalizePortApiBase,
+  workItemActionPath,
+  isHumanHeldOpenTry,
 } = require('./logic');
 
 const tests = [];
@@ -132,6 +136,32 @@ test('buildReportPayload shapes factory report body', () => {
     outcome: 'success',
     artifacts: { spec: 'done' },
   });
+});
+
+test('resolvePluginParam unwraps Port widget param objects', () => {
+  assert.strictEqual(resolvePluginParam({ factory_line: { value: 'mvp_fast' } }, 'factory_line'), 'mvp_fast');
+  assert.strictEqual(resolvePluginParam({ factory_line: 'bugs' }, 'factory_line'), 'bugs');
+});
+
+test('normalizePortApiBase ensures /v1 suffix', () => {
+  assert.strictEqual(normalizePortApiBase('https://api.getport.io'), 'https://api.getport.io/v1');
+  assert.strictEqual(normalizePortApiBase('https://api.us.port.io/v1'), 'https://api.us.port.io/v1');
+});
+
+test('workItemActionPath builds factory routes', () => {
+  assert.strictEqual(workItemActionPath('wi-1', 'decision'), '/factory/work-items/wi-1/decision');
+  assert.strictEqual(workItemActionPath('wi-1', 'report'), '/factory/work-items/wi-1/report');
+});
+
+test('isHumanHeldOpenTry detects person-held try', () => {
+  const held = isHumanHeldOpenTry(
+  {
+      workItem: { identifier: 'a', latestStageRun: 'a-1' },
+      stageRuns: [{ identifier: 'a-1', humanInterventions: 1, state: 'running' }],
+    },
+    'dev@example.com'
+  );
+  assert.strictEqual(held, true);
 });
 
 test('buildDecisionPayload includes checkpoint metadata', () => {
