@@ -65,18 +65,22 @@ A README that only describes the code, or lists steps nobody ran, is not accepta
 
 ## 8. Output format for the plan
 
+The plan is a decision document for a non-developer, not a spec. **Hard limit: about 300 words, one page.** Write what to build and how to check it. Leave out how to code it: no algorithms, no test-case lists, no function names.
+
 Use these headings, in this order, in Markdown:
 
 1. **Goal** (one sentence)
-2. **App type and standard applied** (name this skill and the variant)
-3. **Scope** (in / out)
-4. **Files** (path and purpose)
-5. **Steps** (numbered, small enough to check)
-6. **Acceptance checks** (what a person can verify, including tests and README steps)
-7. **Estimated effort** (small, medium or large, and why)
-8. **Open questions**
+2. **App type and standard applied** (one line: name this skill and the variant)
+3. **Scope** (at most 4 bullets "In", at most 3 bullets "Out")
+4. **Files** (folder name, then a short comma-separated list of files)
+5. **Steps** (at most 6 short numbered steps)
+6. **Acceptance checks** (at most 5, each something a person can verify)
+7. **Effort** (small, medium or large, one phrase)
+8. **Open questions** (at most 3, and only ones that change what gets built; if the build would not change, make a sensible assumption and state it in Scope instead)
 
-Keep it short: a person should read it in two minutes.
+Rules:
+- Always make the README, the tests and "report real test results" part of the steps and checks, in one line each.
+- If the request cannot be met by the MVP approach (for example, votes shared between people with browser-only storage), say so in one Open question, not in several places.
 
 ## 9. Revising after a rejection
 
