@@ -1,0 +1,275 @@
+:root {
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #1e2530;
+  --muted: #5c6573;
+  --accent: #2f5bea;
+  --accent-hover: #1f46c4;
+  --ok: #1b7f5c;
+  --warn: #b8860b;
+  --err: #c1121f;
+  --border: #dde2eb;
+  --shadow: 0 1px 4px rgba(30, 37, 48, 0.07);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.2rem 0 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.sign-out {
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.form-row .field {
+  flex: 1 1 200px;
+}
+
+button.primary,
+button.secondary,
+button.danger {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid transparent;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+}
+
+button.secondary {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+button.danger {
+  background: #fff5f5;
+  border-color: #f5c2c7;
+  color: var(--err);
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: #eef1f8;
+  color: var(--muted);
+}
+
+.status.running {
+  background: #e7f6f1;
+  color: var(--ok);
+}
+
+.status.awaiting_input {
+  background: #fff6db;
+  color: var(--warn);
+}
+
+.status.failed {
+  background: #ffe8e8;
+  color: var(--err);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stage-nav li {
+  margin-bottom: 0.35rem;
+}
+
+.stage-nav button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.stage-nav button.active {
+  border-color: var(--accent);
+  background: #eef2ff;
+}
+
+.work-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.work-item-list li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  background: #fff;
+}
+
+.work-item-list li.selected {
+  border-color: var(--accent);
+  background: #f7f9ff;
+}
+
+.work-item-title {
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--err);
+  font-size: 0.9rem;
+}
+
+.success {
+  color: var(--ok);
+  font-size: 0.9rem;
+}
+
+.markdown {
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: #f8f9fc;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

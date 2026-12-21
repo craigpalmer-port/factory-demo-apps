@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Factory work item advance</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="sign-in-screen">
+      <div class="container">
+        <section class="card">
+          <h1>Factory work item advance</h1>
+          <p class="subtitle">
+            Sign in with your Port API credentials to load open work items and advance stages.
+          </p>
+          <form id="sign-in-form">
+            <div class="field">
+              <label for="api-base">Port API base URL</label>
+              <select id="api-base">
+                <option value="https://api.port.io/v1">EU — https://api.port.io</option>
+                <option value="https://api.us.port.io/v1">US — https://api.us.port.io</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="client-id">Client ID</label>
+              <input id="client-id" type="text" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="client-secret">Client secret</label>
+              <input
+                id="client-secret"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="factory-line">Factory line identifier</label>
+              <input id="factory-line" type="text" placeholder="mvp_fast" required />
+            </div>
+            <p id="sign-in-error" class="error" style="display: none"></p>
+            <button type="submit" class="primary" style="width: 100%; margin-top: 0.25rem">
+              Continue
+            </button>
+          </form>
+          <p class="hint">
+            Use a Port credential with permission to read factory lines and work items and to
+            report, decide, or take over stages. Credentials stay in this browser session only.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <div id="app-screen" hidden>
+      <div class="container">
+        <header>
+          <div>
+            <h1>Advance factory work</h1>
+            <p class="subtitle" id="line-subtitle"></p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center">
+            <button type="button" class="secondary" id="refresh-btn">Refresh</button>
+            <button type="button" class="sign-out" id="sign-out-btn">Sign out</button>
+          </div>
+        </header>
+
+        <p id="global-error" class="error" style="display: none"></p>
+        <p id="global-status" class="success" style="display: none"></p>
+
+        <div class="layout">
+          <aside class="card">
+            <h2>Stages with work</h2>
+            <ul id="stage-nav" class="stage-nav"></ul>
+            <p id="no-stages" class="empty" hidden>No open work items on this line.</p>
+          </aside>
+
+          <main>
+            <section class="card" id="work-items-panel">
+              <h2 id="stage-title">Select a stage</h2>
+              <ul id="work-item-list" class="work-item-list"></ul>
+            </section>
+
+            <section class="card" id="detail-panel" hidden>
+              <h2>Work item</h2>
+              <p class="work-item-title" id="detail-title"></p>
+              <p class="meta" id="detail-meta"></p>
+              <p class="meta" id="detail-progress"></p>
+
+              <div id="detail-review" class="markdown" hidden></div>
+
+              <form id="advance-form"></form>
+              <p id="detail-message" class="hint"></p>
+              <div class="actions" id="detail-actions"></div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
