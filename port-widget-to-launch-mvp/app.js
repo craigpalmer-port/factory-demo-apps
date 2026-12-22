@@ -9,7 +9,7 @@
     normalizePortApiBase,
     buildWorkItemPortUrl,
     buildWorkItemPortAbsoluteUrl,
-    guessPortAppOrigin,
+    portOriginFromReferrer,
     factoryCreateWorkItemPath,
     markdownImageUploadUrlPath,
     markdownImageFinalizePath,
@@ -34,7 +34,6 @@
   const state = {
     auth: null,
     factoryLine: null,
-    workItemBlueprint: '_factory_work_item',
     pendingFiles: [],
     host: null,
   };
@@ -50,7 +49,7 @@
   }
 
   function renderFileList() {
-    fileList.innerHTML = '';
+    fileList.replaceChildren();
     for (let i = 0; i < state.pendingFiles.length; i += 1) {
       const file = state.pendingFiles[i];
       const li = document.createElement('li');
@@ -185,8 +184,6 @@
   function applyHostConfig(hostState) {
     state.host = hostState;
     const line = resolvePluginParam(hostState.params, 'factory_line');
-    const blueprint = resolvePluginParam(hostState.params, 'work_item_blueprint');
-    if (blueprint) state.workItemBlueprint = blueprint;
     state.factoryLine = line || state.factoryLine;
     if (lineLabel) {
       lineLabel.textContent = line
@@ -256,9 +253,17 @@
         throw new Error('Work item created but response had no identifier.');
       }
 
-      const relativeUrl = buildWorkItemPortUrl(workItem.identifier, state.workItemBlueprint);
+      const portUrl = buildWorkItemPortAbsoluteUrl(
+        portOriginFromReferrer(document.referrer),
+        workItem.identifier,
+      );
 
-      successLink.href = relativeUrl;
+      if (portUrl) {
+        successLink.href = portUrl;
+      } else {
+        // Port origin unknown: show the id as plain text rather than a broken link.
+        successLink.removeAttribute('href');
+      }
       successLink.textContent = workItem.title || workItem.identifier;
       let meta =
         'Work item **' +

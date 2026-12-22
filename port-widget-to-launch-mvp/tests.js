@@ -9,6 +9,8 @@ const {
   formatTextAttachmentMarkdown,
   classifyFileForAttachment,
   buildWorkItemPortUrl,
+  buildWorkItemPortAbsoluteUrl,
+  portOriginFromReferrer,
   resolvePluginParam,
   normalizePortApiBase,
   factoryCreateWorkItemPath,
@@ -95,6 +97,28 @@ test('classifyFileForAttachment treats txt as text', () => {
 test('buildWorkItemPortUrl uses blueprint entity route', () => {
   const url = buildWorkItemPortUrl('demo-DEMO-1', '_factory_work_item');
   assert.strictEqual(url, '/_factory_work_itemEntity?identifier=demo-DEMO-1');
+});
+
+test('buildWorkItemPortAbsoluteUrl uses the Port origin, never a guess', () => {
+  assert.strictEqual(
+    buildWorkItemPortAbsoluteUrl('https://app.getport.io', 'wi-1'),
+    'https://app.getport.io/_factory_work_itemEntity?identifier=wi-1',
+  );
+  assert.strictEqual(buildWorkItemPortAbsoluteUrl(null, 'wi-1'), null);
+});
+
+test('portOriginFromReferrer takes the origin of the parent Port page', () => {
+  assert.strictEqual(
+    portOriginFromReferrer('https://app.getport.io/org_x/dashboard?a=1'),
+    'https://app.getport.io',
+  );
+  assert.strictEqual(portOriginFromReferrer(''), null);
+  assert.strictEqual(portOriginFromReferrer('not a url'), null);
+});
+
+test('app.js does not use innerHTML (Port enforces Trusted Types)', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
 });
 
 test('resolvePluginParam unwraps widget values', () => {

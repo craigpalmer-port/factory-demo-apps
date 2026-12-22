@@ -70,14 +70,15 @@ Widget parameters:
 | Parameter | Type | Required | Purpose |
 | --- | --- | --- | --- |
 | `factory_line` | string | yes | Line to file on (e.g. `mvp_fast`) |
-| `work_item_blueprint` | string | no | Blueprint for success links (default `_factory_work_item`) |
+
+The success link is built from the address of the Port page that hosts the widget (the iframe's referrer). If the browser hides it, the widget shows the work item title without a link.
 
 ### 3. Add a custom widget
 
 1. Open a dashboard in Port.
 2. **+ Widget** → **Custom**.
 3. Choose **launch-mvp-factory-request**.
-4. Set **factory_line** (and optionally **work_item_blueprint**).
+4. Set **factory_line**.
 
 ### 4. Permissions
 

@@ -41,26 +41,24 @@ function buildWorkItemPortUrl(workItemIdentifier, blueprintIdentifier) {
   return '/' + entityRoute + '?identifier=' + encodeURIComponent(workItemIdentifier);
 }
 
+// Absolute link to the work item in Port, or null when the Port origin is unknown
+// (a relative link would resolve against the plugin's own host and fail).
 function buildWorkItemPortAbsoluteUrl(portAppOrigin, workItemIdentifier, blueprintIdentifier) {
   const relative = buildWorkItemPortUrl(workItemIdentifier, blueprintIdentifier);
-  if (!relative) return null;
-  const origin =
-    portAppOrigin && typeof portAppOrigin === 'string'
-      ? portAppOrigin.replace(/\/$/, '')
-      : 'https://app.port.io';
-  return origin + relative;
+  if (!relative || !portAppOrigin || typeof portAppOrigin !== 'string') return null;
+  return portAppOrigin.replace(/\/$/, '') + relative;
 }
 
-function guessPortAppOrigin(apiBaseUrl) {
-  if (!apiBaseUrl || typeof apiBaseUrl !== 'string') return 'https://app.port.io';
+// The widget runs in an iframe, so the parent Port page is the document referrer.
+// Returns its origin (for example https://app.getport.io), or null if unknown.
+function portOriginFromReferrer(referrer) {
+  if (!referrer || typeof referrer !== 'string') return null;
   try {
-    const u = new URL(apiBaseUrl.replace(/\/v1\/?$/i, ''));
-    if (u.hostname.includes('api.us.port.io')) return 'https://app.us.port.io';
-    if (u.hostname.includes('api.port.io')) return 'https://app.port.io';
+    const u = new URL(referrer);
+    return u.protocol === 'https:' ? u.origin : null;
   } catch {
-    /* ignore */
+    return null;
   }
-  return 'https://app.port.io';
 }
 
 function validateLaunchForm(fields) {
@@ -160,7 +158,7 @@ const api = {
   normalizePortApiBase,
   buildWorkItemPortUrl,
   buildWorkItemPortAbsoluteUrl,
-  guessPortAppOrigin,
+  portOriginFromReferrer,
   validateLaunchForm,
   buildCreateWorkItemBody,
   appendAttachmentSection,

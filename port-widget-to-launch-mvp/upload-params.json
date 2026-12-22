@@ -4,11 +4,5 @@
     "isRequired": true,
     "label": "Factory line",
     "description": "Factory line identifier to file work items on (for example mvp_fast)"
-  },
-  "work_item_blueprint": {
-    "type": "string",
-    "isRequired": false,
-    "label": "Work item blueprint",
-    "description": "Catalog blueprint used for success links (default _factory_work_item)"
   }
 }
