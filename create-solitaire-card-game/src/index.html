@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klondike Solitaire</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="toolbar">
+        <h1>Klondike Solitaire</h1>
+        <span class="stats">Moves: <strong id="move-count">0</strong></span>
+        <button type="button" id="btn-new-game">New game</button>
+      </header>
+
+      <div class="board">
+        <div class="top-row">
+          <div class="stock-waste">
+            <div id="pile-stock" class="pile card-slot" role="presentation"></div>
+            <div id="pile-waste" class="pile card-slot" role="presentation"></div>
+          </div>
+          <div class="foundations">
+            <div id="pile-foundation-0" class="pile foundation card-slot" role="presentation"></div>
+            <div id="pile-foundation-1" class="pile foundation card-slot" role="presentation"></div>
+            <div id="pile-foundation-2" class="pile foundation card-slot" role="presentation"></div>
+            <div id="pile-foundation-3" class="pile foundation card-slot" role="presentation"></div>
+          </div>
+        </div>
+
+        <div class="tableau" id="tableau-row">
+          <div id="tableau-0" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-1" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-2" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-3" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-4" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-5" class="tableau-column pile" role="presentation"></div>
+          <div id="tableau-6" class="tableau-column pile" role="presentation"></div>
+        </div>
+      </div>
+
+      <p id="win-banner" class="win-banner" hidden>You win! All cards are on the foundations.</p>
+    </div>
+
+    <script src="port-host.js"></script>
+    <script src="solitaire.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
