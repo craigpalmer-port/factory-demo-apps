@@ -58,7 +58,7 @@ State the choice and the reason in one line.
 Every app folder has a README with:
 
 1. What the app does, in two sentences.
-2. **Installation / how to run**: exact steps, in order, that you have actually run. For a static app: how to open it locally and where it is published. For a plugin: prerequisites, build, upload and where it appears in Port.
+2. **Installation / how to run**: exact steps, in order, that you have actually run. Step one is always how to get the code: the `git clone` of the target repository and a `cd` into this app's folder (give the real URL and folder name). Say that the published Pages link is for viewing only and cannot be cloned. Every later command assumes that folder. For a static app: how to open it locally and where it is published. For a plugin: prerequisites, build, upload and where it appears in Port.
 3. How to run the tests.
 4. What permissions or settings the user needs.
 5. **Not verified**: anything you could not check.

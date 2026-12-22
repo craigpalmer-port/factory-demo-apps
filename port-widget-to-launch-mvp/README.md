@@ -8,12 +8,20 @@ https://craigpalmer-port.github.io/factory-demo-apps/port-widget-to-launch-mvp/
 
 On GitHub Pages the form is visible but **submit is disabled** (there is no Port host token). Use the plugin inside Port to file real requests.
 
-## Local development
+## Get the code
 
-From this folder:
+The Pages link above is for viewing only and cannot be cloned. The source is in the shared repo; this app is one folder in it:
 
 ```bash
-cd port-widget-to-launch-mvp
+git clone https://github.com/craigpalmer-port/factory-demo-apps
+cd factory-demo-apps/port-widget-to-launch-mvp
+```
+
+Every command below is run from that folder.
+
+## Local development
+
+```bash
 python3 -m http.server 8080
 # open http://localhost:8080/
 ```
