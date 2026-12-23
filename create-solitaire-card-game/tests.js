@@ -136,6 +136,13 @@ test('root index.html matches dist for GitHub Pages', () => {
   assert.strictEqual(dist.length, root.length);
 });
 
+test('table felt uses green not legacy red', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.ok(html.includes('#0b6623'), 'classic felt green in bundle');
+  assert.ok(!html.includes('#c41e3a'), 'legacy red table felt removed');
+  assert.ok(!html.includes('#9a1529'), 'legacy dark red table felt removed');
+});
+
 (async () => {
   let failed = 0;
   for (const { name, fn } of tests) {

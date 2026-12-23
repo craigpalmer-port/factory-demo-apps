@@ -1,6 +1,6 @@
 # Klondike Solitaire (Port widget)
 
-Playable **Klondike solitaire** (draw 1) as a Port **custom widget**: stock and waste, four foundations, seven tableau columns, move counter, **New game**, and a win message. Click a card then a destination, drag and drop, or double-click a card to send it to a foundation when allowed.
+Playable **Klondike solitaire** (draw 1) as a Port **custom widget** and as a static page on GitHub Pages: stock and waste, four foundations, seven tableau columns, move counter, **New game**, and a win message. The card table uses classic felt green (`#0b6623`). Click a card then a destination, drag and drop, or double-click a card to send it to a foundation when allowed.
 
 ## Installation / how to run
 
