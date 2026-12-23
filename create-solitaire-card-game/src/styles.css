@@ -1,9 +1,9 @@
 :root {
-  --felt: #0b6623;
-  --felt-dark: #074d1a;
-  --panel: rgba(0, 0, 0, 0.15);
-  --text: #f4f4f4;
-  --muted: #c8dccf;
+  --felt: #c9a227;
+  --felt-dark: #9a7b0a;
+  --panel: rgba(0, 0, 0, 0.12);
+  --text: #1a1508;
+  --muted: #3d3520;
   --card-bg: #fafafa;
   --card-border: #bbb;
   --accent: #e8c547;
@@ -12,11 +12,11 @@
 }
 
 html[data-theme='light'] {
-  --felt: #1a7a3a;
-  --felt-dark: #0b6623;
-  --panel: rgba(255, 255, 255, 0.25);
-  --text: #102018;
-  --muted: #2a4a38;
+  --felt: #e6c84a;
+  --felt-dark: #c9a227;
+  --panel: rgba(255, 255, 255, 0.35);
+  --text: #1a1508;
+  --muted: #4a4020;
   --shadow: rgba(0, 0, 0, 0.12);
 }
 
@@ -126,7 +126,7 @@ button:focus-visible {
 
 .pile.empty {
   background: var(--panel);
-  border: 2px dashed rgba(255, 255, 255, 0.25);
+  border: 2px dashed rgba(0, 0, 0, 0.22);
   min-height: 100px;
 }
 
