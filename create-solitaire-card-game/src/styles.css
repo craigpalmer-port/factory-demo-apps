@@ -1,6 +1,6 @@
 :root {
-  --felt: #1a5f3c;
-  --felt-dark: #134a2f;
+  --felt: #c41e3a;
+  --felt-dark: #9a1529;
   --panel: rgba(0, 0, 0, 0.15);
   --text: #f4f4f4;
   --muted: #c8dccf;
@@ -12,8 +12,8 @@
 }
 
 html[data-theme='light'] {
-  --felt: #2d8f5f;
-  --felt-dark: #247a51;
+  --felt: #e63946;
+  --felt-dark: #c1121f;
   --panel: rgba(255, 255, 255, 0.25);
   --text: #102018;
   --muted: #2a4a38;
