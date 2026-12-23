@@ -136,6 +136,13 @@ test('root index.html matches dist for GitHub Pages', () => {
   assert.strictEqual(dist.length, root.length);
 });
 
+test('heading wishes the player best of luck', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const expected = 'Klondike Solitaire — Best of luck!';
+  assert.ok(html.includes(`<title>${expected}</title>`), 'document title includes luck wish');
+  assert.ok(html.includes(`<h1>${expected}</h1>`), 'visible heading includes luck wish');
+});
+
 test('table felt uses yellow not legacy red or green', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   assert.ok(html.includes('#c9a227'), 'yellow table felt in bundle');
